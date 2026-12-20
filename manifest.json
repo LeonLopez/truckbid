@@ -1,0 +1,13 @@
+{
+  "name": "TruckBid — 90-Second Offline Painting & Contractor Estimator",
+  "short_name": "TruckBid",
+  "description": "Deterministic Good/Better/Best painting estimator, trilingual offline voice parser, driveway e-signature, payment QR, and final invoice PDF generator.",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#1b4d3e",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

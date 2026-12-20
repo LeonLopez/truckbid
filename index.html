@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruckBid — 90-Second Driveway Estimates for Solo Painting &amp; Remodeling Pros</title>
+  <meta name="description" content="Walk the room with iPhone LiDAR, dictate scope offline in English, Spanish, or Chinese, and send a deterministic Good/Better/Best PDF proposal or final invoice with your own rate sheet." />
+  <meta name="theme-color" content="#1b4d3e" />
+  <meta property="og:title" content="TruckBid — 90-Second Driveway Estimates &amp; 3-Tier PDF Proposals" />
+  <meta property="og:description" content="Free offline Web Studio &amp; native iOS LiDAR estimator for solo painting and remodeling contractors. Separate labor &amp; paint markup, QR deposit pay, and site photo PDFs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="demo_poster.jpg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TruckBid",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web, iOS 17+",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Deterministic Good/Better/Best interior painting takeoff, offline trilingual voice scope parser, driveway e-signature, and final invoice PDF generator."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --ink: #161b19;
+      --sub: #545d59;
+      --forest: #1b4d3e;
+      --forest-dark: #13382d;
+      --mint: #2eb886;
+      --amber: #f2be38;
+      --border: #e1e3de;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 245, 240, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--forest); color: #fff;
+      display: grid; place-items: center; font-size: 14px; font-weight: 900; letter-spacing: -0.04em;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { text-decoration: none; color: var(--sub); font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: var(--forest); }
+    .nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 11px; font-weight: 700; font-size: 14.5px;
+      text-decoration: none; border: 0; cursor: pointer; transition: transform 0.12s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-primary:hover { background: var(--forest-dark); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--forest); color: var(--forest); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+
+    /* Hero */
+    .hero { padding: 54px 0 64px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center; }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--forest); background: rgba(27, 77, 62, 0.1);
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.08; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .highlight { background: linear-gradient(180deg, transparent 62%, rgba(242, 190, 56, 0.55) 62%); padding: 0 3px; }
+    .hero-sub { font-size: 17.5px; color: var(--sub); max-width: 560px; margin-bottom: 26px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .hero-ios-link {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700;
+      color: var(--forest); text-decoration: none; margin-bottom: 18px;
+    }
+    .hero-ios-link:hover { text-decoration: underline; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; font-weight: 600; color: var(--sub); }
+    .trust-row span::before { content: "✓ "; color: var(--forest); font-weight: 900; }
+
+    .video-shell {
+      position: relative;
+      max-width: 310px; margin: 0 auto;
+      background: #111514; padding: 10px; border-radius: 34px;
+      box-shadow: 0 28px 64px rgba(17, 21, 20, 0.24);
+    }
+    .video-shell video {
+      width: 100%; aspect-ratio: 9 / 16; border-radius: 26px; display: block; background: #000; object-fit: cover;
+    }
+    .video-play-overlay {
+      position: absolute; inset: 10px; border-radius: 26px; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, rgba(16, 22, 19, 0.08) 0%, rgba(16, 22, 19, 0.35) 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      transition: background 0.18s;
+    }
+    .video-play-overlay:hover { background: rgba(16, 22, 19, 0.22); }
+    .video-play-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(27, 77, 62, 0.94); border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      display: grid; place-items: center;
+    }
+    .video-play-pill {
+      background: rgba(17, 21, 20, 0.82); color: #f4f7f5; font-size: 11.5px; font-weight: 700;
+      padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Section base */
+    section { padding: 56px 0; scroll-margin-top: 72px; }
+    .section-head { max-width: 680px; margin-bottom: 32px; }
+    .section-head h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .section-head p { color: var(--sub); font-size: 16px; }
+
+    /* Pain vs TruckBid */
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: 0 4px 18px rgba(22, 27, 25, 0.03);
+    }
+    .tag-bad {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;
+      color: #991b1b; background: #fee2e2; padding: 4px 9px; border-radius: 6px; margin-bottom: 10px;
+    }
+    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--sub); }
+
+    /* Live Interactive Estimator */
+    .estimator-wrap {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px;
+      padding: 26px; box-shadow: 0 12px 36px rgba(22, 27, 25, 0.06);
+    }
+    .est-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: start; }
+    .form-section-title {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--forest);
+      text-transform: uppercase; margin: 16px 0 10px;
+    }
+    .form-section-title:first-child { margin-top: 0; }
+    .field-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+    .field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sub); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 13.5px; font-family: inherit; color: var(--ink); background: #fcfcfa;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(27, 77, 62, 0.25); border-color: var(--forest); background: #fff; }
+
+    .room-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 9px; background: #fafaf7;
+    }
+    .room-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .room-top input { font-weight: 700; padding: 6px 9px; }
+    .room-dims { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .room-dims label { font-size: 10.5px; color: var(--sub); font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+    .room-dims input { padding: 6px 6px; font-size: 12.5px; text-align: center; }
+    .room-flags { display: flex; align-items: center; gap: 12px; margin-top: 7px; font-size: 11.5px; font-weight: 600; color: var(--sub); flex-wrap: wrap; }
+    .room-flags label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .room-flags input[type="checkbox"] { width: auto; accent-color: var(--forest); }
+    .del-btn { background: none; border: 0; color: #b91c1c; font-weight: 800; cursor: pointer; font-size: 16px; padding: 2px 6px; }
+
+    /* Voice parser & scope toggles */
+    .voice-box {
+      background: rgba(27, 77, 62, 0.05); border: 1.5px dashed rgba(27, 77, 62, 0.35);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .voice-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 8px; }
+    .chip-btn {
+      border: 1px solid rgba(27, 77, 62, 0.25); background: #fff; color: var(--forest);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .chip-btn:hover { background: var(--forest); color: #fff; }
+    .voice-log { font-size: 11.5px; color: var(--forest); font-weight: 600; margin-top: 6px; }
+    .scope-toggles {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: #fafaf7; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin-bottom: 12px;
+      font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+    .scope-toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .scope-toggles input[type="checkbox"] { width: auto; accent-color: var(--forest); }
+    .rev-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(27, 77, 62, 0.12); color: var(--forest);
+    }
+    .gp-pill {
+      display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      margin-bottom: 6px; background: rgba(27, 77, 62, 0.1); color: var(--forest);
+    }
+    .gp-pill.low { background: #fee2e2; color: #b91c1c; }
+
+    /* Live output panel */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 900; color: var(--forest); }
+    .stat-lbl { font-size: 11px; color: var(--sub); font-weight: 600; }
+
+    .tiers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .tier-card {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 12px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tier-card.rec { border-color: var(--forest); background: rgba(27, 77, 62, 0.04); }
+    .tier-badge {
+      font-size: 10px; font-weight: 800; text-align: center; padding: 4px 6px; border-radius: 6px;
+      background: #eceee9; color: var(--sub); margin-bottom: 8px; letter-spacing: 0.04em;
+    }
+    .tier-card.rec .tier-badge { background: var(--forest); color: #fff; }
+    .tier-name { font-size: 14px; font-weight: 800; text-align: center; }
+    .tier-price { font-size: 26px; font-weight: 900; text-align: center; color: var(--ink); margin: 4px 0 2px; }
+    .tier-card.rec .tier-price { color: var(--forest); }
+    .tier-dep { font-size: 11px; color: var(--sub); text-align: center; margin-bottom: 10px; font-weight: 600; }
+    .tier-spec { font-size: 11px; background: var(--bg); padding: 6px 8px; border-radius: 7px; text-align: center; font-weight: 700; margin-bottom: 10px; }
+    .tier-ul { list-style: none; font-size: 11.5px; color: var(--sub); display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .tier-split { border-top: 1px solid var(--border); padding-top: 8px; font-size: 11px; color: var(--sub); text-align: center; }
+
+    /* App Screens & Sample PDFs */
+    .screens-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .screen-card { text-align: center; }
+    .screen-card img {
+      width: 100%; border-radius: 22px; border: 6px solid #161b19;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14); display: block; margin-bottom: 10px;
+    }
+    .screen-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+    .screen-card p { font-size: 12.5px; color: var(--sub); }
+
+    .samples-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .sample-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .sample-card img { width: 100%; aspect-ratio: 612 / 792; object-fit: cover; border-bottom: 1px solid var(--border); display: block; }
+    .sample-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .sample-body h4 { font-size: 15px; font-weight: 800; }
+    .sample-body p { font-size: 13px; color: var(--sub); }
+
+    /* Early Access Form */
+    .cta-box {
+      background: #132922; color: #f4f7f5; border-radius: 24px; padding: 38px 32px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center;
+    }
+    .cta-box h2 { font-size: 30px; font-weight: 900; margin-bottom: 12px; color: #fff; }
+    .cta-box p { color: #b7c9c2; font-size: 15px; margin-bottom: 16px; }
+    .cta-form { background: #fff; color: var(--ink); border-radius: 16px; padding: 22px; }
+    .cta-form .field { margin-bottom: 11px; }
+    .status-note { font-size: 13px; margin-top: 10px; font-weight: 600; color: var(--forest); display: none; }
+
+    footer { padding: 32px 0 48px; text-align: center; color: var(--sub); font-size: 13px; border-top: 1px solid var(--border); margin-top: 40px; }
+
+    /* Print Stylesheet: clicking "Print / Save Branded Proposal PDF" prints ONLY a clean US-Letter Proposal! */
+    #print-proposal, #print-room-table, #print-footer-sign { display: none; }
+    @media print {
+      body { background: #fff; }
+      nav, .hero, #why, #screens, #samples, #early-access, footer, .no-print { display: none !important; }
+      #estimator { padding: 0 !important; }
+      .estimator-wrap { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+      .est-grid > div:first-child, .section-head { display: none !important; }
+      .est-grid { display: block !important; }
+      #print-proposal { display: block !important; margin-bottom: 14px; border-bottom: 3px solid #1b4d3e; padding-bottom: 10px; }
+      #print-room-table { display: table !important; width: 100%; border-collapse: collapse; margin: 12px 0 14px; font-size: 11px; }
+      #print-room-table th { background: #eef1ef; text-align: left; padding: 6px 8px; border-bottom: 1px solid #cbd2ce; }
+      #print-room-table td { padding: 5px 8px; border-bottom: 1px solid #e6e9e7; }
+      #print-footer-sign { display: block !important; margin-top: 16px; border: 1px solid #cbd2ce; border-radius: 10px; padding: 12px 14px; background: #fafaf7; font-size: 11px; }
+      .gp-pill { display: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .compare-grid, .est-grid, .screens-grid, .samples-grid, .cta-box { grid-template-columns: 1fr; }
+      .tiers-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+      .nav-links a:not(.btn) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="brand">
+      <span class="brand-mark">TB</span>
+      <span>TruckBid</span>
+    </a>
+    <div class="nav-links">
+      <a href="#why">Why TruckBid</a>
+      <a href="#estimator">Quick Calculator</a>
+      <a href="#samples">Sample PDFs</a>
+      <a href="app.html" class="btn btn-primary btn-sm">Launch Full Web App →</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">BUILT FOR 1-TRUCK PAINTING & REMODELING PROS</span>
+      <h1>Send a 3-Tier PDF Bid <span class="highlight">Before Leaving the Driveway.</span></h1>
+      <p class="hero-sub">
+        Scan rooms on-device with iPhone LiDAR (auto-deducting windows &amp; doors). Dictate scope offline in your truck cab. Generate a print-ready <strong>Good / Better / Best</strong> proposal priced strictly from <strong>your own rate sheet</strong>—zero AI price hallucinations, zero $250/mo bloat.
+      </p>
+      <div class="hero-ctas">
+        <a href="app.html" class="btn btn-primary">Launch Full Web Studio (Free) →</a>
+        <a href="#estimator" class="btn btn-secondary">Try Quick Calculator ↓</a>
+      </div>
+      <a href="#early-access" class="hero-ios-link">📱 On iPhone Pro? Join iOS LiDAR Early Access →</a>
+      <div class="trust-row">
+        <span>100% Offline in Basements &amp; New Builds</span>
+        <span>Separate Labor &amp; Paint Markup</span>
+        <span>Zero CRM Bloat</span>
+      </div>
+    </div>
+    <div>
+      <div class="video-shell">
+        <video id="hero-demo-video" playsinline preload="metadata" poster="demo_poster.jpg">
+          <source src="truckbid_demo_9x16.mp4" type="video/mp4" />
+        </video>
+        <button type="button" class="video-play-overlay" id="hero-play-btn" aria-label="Play TruckBid 20-second demo video" onclick="var v=document.getElementById('hero-demo-video');v.controls=true;v.play();this.style.display='none';">
+          <span class="video-play-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          </span>
+          <span class="video-play-pill">Watch 20s Walkthrough</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="container">
+    <div class="section-head">
+      <h2>Why solo painters are ditching bloated estimating apps</h2>
+      <p>Built directly from the top complaints on r/paintcontractors and r/handyman—no bloated fleet CRM you'll never touch.</p>
+    </div>
+    <div class="compare-grid">
+      <div class="card">
+        <span class="tag-bad">VS. MAGICPLAN ($250–$400/MO)</span>
+        <h3>Net wall sq ft &amp; gallons—not a 20-minute CAD drawing</h3>
+        <p>Magicplan forces 10-project minimums and architectural floor plans. TruckBid uses Apple's on-device RoomPlan LiDAR to hand you net paintable wall area, ceiling sq ft, linear feet of baseboard, and exact gallons in 40 seconds.</p>
+      </div>
+      <div class="card">
+        <span class="tag-bad">VS. JOIST</span>
+        <h3>Separate labor from paint markup &amp; toggle revisions cleanly</h3>
+        <p>Homeowner wants to drop ceilings or switch from SuperPaint to Emerald? Toggle scope items on/off with automatic Change Order versioning—never retype an entire quote or suffer blunt all-or-nothing markups.</p>
+      </div>
+      <div class="card">
+        <span class="tag-bad">VS. GENERIC "AI QUOTE" APPS</span>
+        <h3>Deterministic math from YOUR rate sheet</h3>
+        <p>Veterans laugh at AI tools that invent fake prices. In TruckBid, AI only converts your 30-second voice walkthrough into structured scope items; every dollar is calculated deterministically from your $/sq ft rates and Sherwin-Williams account prices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="estimator">
+  <div class="container">
+    <div class="section-head">
+      <h2>Try the Deterministic Takeoff &amp; 3-Tier Quote Engine Live</h2>
+      <p>Plug in a real job and your own labor/paint rates below. Click <strong>Print / Save Branded PDF</strong> to test an instant client-ready Good / Better / Best proposal right now—free, zero signup required.</p>
+    </div>
+
+    <div class="estimator-wrap">
+      <div id="print-proposal">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div id="p-company" style="font-size:20px;font-weight:900;color:#1b4d3e;">SUMMIT RIDGE PAINTING LLC</div>
+            <div style="font-size:12px;color:#555;">Licensed &amp; Insured · Deterministic Good / Better / Best Interior Proposal</div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:#333;">
+            <div><strong>Client:</strong> <span id="p-client">David &amp; Rachel Holloway</span> (<span id="p-rev">Rev v1</span>)</div>
+            <div><strong>Property:</strong> <span id="p-addr">4812 Barton Creek Dr, Austin, TX</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="est-grid">
+        <!-- Left: Inputs -->
+        <div>
+          <div class="form-section-title">1. Your Company &amp; Client</div>
+          <div class="field-row">
+            <label class="field">Your Company Name <input id="in-company" value="Summit Ridge Painting LLC" /></label>
+            <label class="field">Client Name <input id="in-client" value="David & Rachel Holloway" /></label>
+          </div>
+          <label class="field" style="margin-bottom:10px;">Property Address <input id="in-addr" value="4812 Barton Creek Dr, Austin, TX" /></label>
+
+          <div class="form-section-title">2. Offline Voice / Field-Note Scope Parser</div>
+          <div class="voice-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:11.5px;font-weight:800;color:var(--forest);">Dictate or paste messy truck-cab notes (runs 100% locally in browser)</span>
+              <button type="button" class="chip-btn" id="mic-btn">Mic Dictate</button>
+            </div>
+            <div class="voice-chips">
+              <button type="button" class="chip-btn" data-sample="Add guest bedroom 14 by 12, 9ft ceiling, 2 windows, 1 door. Drop ceilings but include baseboards.">+Guest Bed &amp; Drop Ceilings</button>
+              <button type="button" class="chip-btn" data-sample="Great room 20 by 16 vaulted navy dark color 4 windows 2 doors. Exclude wallpaper removal.">+Vaulted Navy Room</button>
+              <button type="button" class="chip-btn" data-sample="Office 12 by 10 with 1 window and nursery 11.5 by 10.5 with 2 windows.">+2 Rooms (1 Sentence)</button>
+            </div>
+            <textarea id="voice-input" rows="2" placeholder="e.g. Dining room 14 by 12, 2 windows, drop ceilings but keep baseboards..."></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:8px;">
+              <span id="voice-log" class="voice-log"></span>
+              <button type="button" class="btn btn-primary btn-sm" id="parse-voice-btn">Parse Scope &amp; Update</button>
+            </div>
+          </div>
+
+          <div class="form-section-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>3. Rooms (Auto-Deducts 15 sf/win, 21 sf/door)</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-room-btn">+ Add Room</button>
+          </div>
+          <div id="rooms-list"></div>
+
+          <div class="form-section-title">4. Change-Order Scope Toggles &amp; Your Rate Sheet</div>
+          <div class="scope-toggles">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <label><input type="checkbox" id="sc-ceil" checked /> Ceilings</label>
+              <label><input type="checkbox" id="sc-trim" checked /> Baseboards</label>
+              <label><input type="checkbox" id="sc-doors" checked /> Doors (Best)</label>
+            </div>
+            <span class="rev-pill" id="rev-pill">Rev v1</span>
+          </div>
+          <div class="field-row-3">
+            <label class="field">Wall Labor $/sf <input type="number" step="0.05" id="r-wall" value="1.85" /></label>
+            <label class="field">Ceiling $/sf <input type="number" step="0.05" id="r-ceil" value="1.15" /></label>
+            <label class="field">Baseboard $/lf <input type="number" step="0.05" id="r-trim" value="2.35" /></label>
+          </div>
+          <div class="field-row-3">
+            <label class="field">Good $/gal (SuperPaint) <input type="number" id="r-gal-g" value="56" /></label>
+            <label class="field">Better $/gal (Duration) <input type="number" id="r-gal-b" value="68" /></label>
+            <label class="field">Best $/gal (Emerald) <input type="number" id="r-gal-x" value="82" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">Door &amp; Casing Labor $/door <input type="number" id="r-door" value="78" /></label>
+            <label class="field">Material Markup % (Separate!) <input type="number" id="r-markup" value="15" /></label>
+          </div>
+        </div>
+
+        <!-- Right: Live Deterministic Output -->
+        <div>
+          <div class="form-section-title">Deterministic Material &amp; Area Takeoff (375 sf/gal · 2 Coats · +10% Waste)</div>
+          <div class="summary-strip">
+            <div class="stat-box"><div class="stat-val" id="out-wall">1,377</div><div class="stat-lbl">Net Wall sq ft</div></div>
+            <div class="stat-box"><div class="stat-val" id="out-ceil">612</div><div class="stat-lbl">Ceiling sq ft</div></div>
+            <div class="stat-box"><div class="stat-val" id="out-trim">156</div><div class="stat-lbl">Baseboard lf</div></div>
+            <div class="stat-box"><div class="stat-val" id="out-gal">9 / 4 / 2</div><div class="stat-lbl">Gal (W / C / T)</div></div>
+          </div>
+
+          <div class="tiers-grid" id="tiers-out"></div>
+
+          <table id="print-room-table">
+            <thead>
+              <tr><th>Room</th><th>Dimensions</th><th>Openings</th><th>Net Wall</th><th>Ceiling</th><th>Trim</th></tr>
+            </thead>
+            <tbody id="print-room-tbody"></tbody>
+          </table>
+          <div id="print-footer-sign">
+            <div style="margin-bottom:10px;color:#555;">
+              <strong>Scope Exclusions &amp; Change-Order Protection:</strong>
+              <span id="p-exclusions">Wallpaper removal or adhesive stripping; Pre-1978 EPA RRP lead-based paint remediation; Moving pianos, safes, or fragile electronics.</span>
+              Any homeowner scope changes generate a signed Change Order.
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1.2fr 0.8fr;gap:18px;padding-top:22px;">
+              <div style="border-top:1px solid #666;padding-top:4px;">Client Signature (Selected Option: Good / Better / Best)</div>
+              <div style="border-top:1px solid #666;padding-top:4px;">Printed Name</div>
+              <div style="border-top:1px solid #666;padding-top:4px;">Date</div>
+            </div>
+          </div>
+
+          <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
+            <div style="font-size:12.5px;color:var(--sub);">
+              <strong>Need multi-quote storage, Company Logo, Payment QR, Site Photos Page 2 &amp; Final Invoice?</strong>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="app.html" class="btn btn-secondary btn-sm">Open Full Web Studio →</a>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print / Save Branded PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="container">
+    <div class="section-head">
+      <h2>Designed for gloved hands, bright sun, and zero cell bars</h2>
+      <p>The native iOS app is being built specifically for solo operators and 2–3 person crews.</p>
+    </div>
+    <div class="screens-grid">
+      <div class="screen-card">
+        <img src="img/01_lidar_takeoff.png" alt="LiDAR Room Takeoff" />
+        <h4>1. On-Device LiDAR Scan</h4>
+        <p>Auto-deducts windows &amp; doors; calculates gallons offline.</p>
+      </div>
+      <div class="screen-card">
+        <img src="img/02_voice_scope.png" alt="Offline Voice Scope" />
+        <h4>2. 30-Sec Truck Voice Scope</h4>
+        <p>Dictate exclusions &amp; options; toggle line items in 1 tap.</p>
+      </div>
+      <div class="screen-card">
+        <img src="img/03_rate_sheet.png" alt="Custom Rate Sheet" />
+        <h4>3. Your Own Rate Sheet</h4>
+        <p>Separate labor &amp; paint markup with gross-margin guardrails.</p>
+      </div>
+      <div class="screen-card">
+        <img src="img/04_proposal_preview.png" alt="Good Better Best PDF" />
+        <h4>4. Driveway E-Signature</h4>
+        <p>Send 3-tier PDF &amp; lock 30% deposit before starting the engine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="samples">
+  <div class="container">
+    <div class="section-head">
+      <h2>Inspect 3 Real Print-Grade Vector Sample PDFs</h2>
+      <p>Download and zoom in—these are the exact client-ready layouts generated by our deterministic engine.</p>
+    </div>
+    <div class="samples-grid">
+      <div class="sample-card">
+        <img src="samples/01_interior_painting_3tier.png" alt="Interior Painting 3-Tier Proposal PDF" />
+        <div class="sample-body">
+          <div>
+            <h4>Interior Painting · 3-Tier Proposal</h4>
+            <p>3 rooms (1,377 net wall sq ft), SW SuperPaint / Duration / Emerald options, explicit exclusions &amp; client e-sign block.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="samples/01_interior_painting_3tier.pdf" target="_blank">Download Vector PDF →</a>
+        </div>
+      </div>
+      <div class="sample-card">
+        <img src="samples/02_handyman_punchlist_3tier.png" alt="Handyman Punch-List 3-Tier Proposal PDF" />
+        <div class="sample-body">
+          <div>
+            <h4>Handyman · Pre-Sale Punch-List</h4>
+            <p>11 homeowner repair items grouped into Safety, Photo-Ready, and Turnkey tiers with Hidden-Damage Change-Order clause.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="samples/02_handyman_punchlist_3tier.pdf" target="_blank">Download Vector PDF →</a>
+        </div>
+      </div>
+      <div class="sample-card">
+        <img src="samples/03_home_inspection_report.png" alt="Independent Home Inspection Report PDF" />
+        <div class="sample-body">
+          <div>
+            <h4>Home Inspector · Field Defect Summary</h4>
+            <p>Compiled from offline voice walkthrough into Safety, Major Defect, and Maintenance priority cards with repair ranges.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="samples/03_home_inspection_report.pdf" target="_blank">Download Vector PDF →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="early-access">
+  <div class="container">
+    <div class="cta-box">
+      <div>
+        <span class="eyebrow" style="background:rgba(46,184,134,0.18);color:#6ee7b7;">FOUNDING CONTRACTOR BETA · 50 SPOTS</span>
+        <h2>Want Early iOS TestFlight Access—or a Free Custom PDF Tonight?</h2>
+        <p>We are onboarding our first 50 solo painting, handyman, and inspection pros to shape v1.0. Founding members lock <strong>$19.99/mo (or $149/yr)</strong>—a fraction of Magicplan or PaintScout.</p>
+        <p style="font-size:13.5px;color:#8bb4a6;">No credit card required today. Tell us your trade and biggest estimating headache so we build what actually saves you hours every week.</p>
+      </div>
+      <form class="cta-form" id="waitlist-form">
+        <label class="field">Your Email (for TestFlight invite)
+          <input type="email" id="wl-email" required placeholder="mike@yourpaintingco.com" />
+        </label>
+        <label class="field">Primary Trade
+          <select id="wl-trade">
+            <option>Interior / Exterior Painter (Solo or 2–3 Crew)</option>
+            <option>Handyman / Remodeling Contractor</option>
+            <option>Independent Home Inspector</option>
+            <option>Flooring / Drywall / Finish Carpentry</option>
+          </select>
+        </label>
+        <label class="field">What pricing feels fair if this saves you 5+ hrs/week?
+          <select id="wl-price">
+            <option value="$19.99/mo or $149/yr">$19.99/mo (or $149/yr) — fair for a daily tool</option>
+            <option value="$14.99/mo">$14.99/mo max</option>
+            <option value="$29.99/mo">$29.99/mo if LiDAR + voice nails my rate sheet</option>
+            <option value="One-time buyout">Prefer a one-time buyout ($79–$99)</option>
+          </select>
+        </label>
+        <label class="field">Current app &amp; biggest estimating frustration (optional)
+          <textarea id="wl-pain" rows="2" placeholder="e.g., Joist makes change orders painful / spending Sunday night in Excel..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Request Founding TestFlight Access</button>
+        <div id="wl-status" class="status-note"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <strong>TruckBid</strong> · Deterministic On-Device Takeoff &amp; Proposal Engine for Solo Trade Pros ·
+    <a href="app.html" style="color:var(--forest);font-weight:700;">Web Studio App</a> ·
+    <a href="support.html" style="color:var(--forest);font-weight:700;">Support</a> ·
+    <a href="privacy.html" style="color:var(--forest);font-weight:700;">Privacy Policy</a> ·
+    Email <a href="mailto:leonlopez202588@gmail.com" style="color:var(--forest);font-weight:700;">leonlopez202588@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+  // Optional: Paste a Formspree endpoint URL here (e.g. "https://formspree.io/f/xxxxxxxx") for instant cloud lead capture.
+  const FORMSPREE_ENDPOINT = "";
+
+  let rooms = [
+    { name: "Living Room", L: 18, W: 15, H: 9, win: 3, door: 2, vaulted: false, dark: false },
+    { name: "Primary Bedroom", L: 15, W: 14, H: 9, win: 2, door: 2, vaulted: false, dark: false },
+    { name: "Main Hall & Entry", L: 22, W: 6, H: 9, win: 0, door: 4, vaulted: false, dark: false },
+  ];
+  let scopeState = {
+    ceilings: true,
+    baseboards: true,
+    doors: true,
+    rev: 1,
+    exclusions: [
+      "Wallpaper removal or adhesive stripping",
+      "Pre-1978 EPA RRP lead-based paint remediation",
+      "Moving pianos, safes, or fragile electronics",
+    ],
+  };
+
+  const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const roundHalfEven = (v) => {
+    const f = Math.floor(v);
+    const d = v - f;
+    if (Math.abs(d - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;
+    return Math.round(v);
+  };
+  const round10 = (v) => roundHalfEven(v / 10) * 10;
+
+  function renderRooms() {
+    const host = document.getElementById("rooms-list");
+    host.innerHTML = "";
+    rooms.forEach((r, i) => {
+      const div = document.createElement("div");
+      div.className = "room-item";
+      div.innerHTML = `
+        <div class="room-top">
+          <input value="${r.name}" data-i="${i}" data-k="name" />
+          <button type="button" class="del-btn" data-del="${i}" title="Remove room">&times;</button>
+        </div>
+        <div class="room-dims">
+          <label>L (ft)<input type="number" step="0.5" min="1" value="${r.L}" data-i="${i}" data-k="L" /></label>
+          <label>W (ft)<input type="number" step="0.5" min="1" value="${r.W}" data-i="${i}" data-k="W" /></label>
+          <label>H (ft)<input type="number" step="0.5" min="6" value="${r.H}" data-i="${i}" data-k="H" /></label>
+          <label>Win<input type="number" min="0" value="${r.win}" data-i="${i}" data-k="win" /></label>
+          <label>Doors<input type="number" min="0" value="${r.door}" data-i="${i}" data-k="door" /></label>
+        </div>
+        <div class="room-flags">
+          <label><input type="checkbox" data-i="${i}" data-k="vaulted" ${r.vaulted ? "checked" : ""} /> Vaulted (1.25&times;)</label>
+          <label><input type="checkbox" data-i="${i}" data-k="dark" ${r.dark ? "checked" : ""} /> Dark 3-Coat</label>
+        </div>`;
+      host.appendChild(div);
+    });
+    host.querySelectorAll("input").forEach(el => {
+      const ev = el.type === "checkbox" ? "change" : "input";
+      el.addEventListener(ev, e => {
+        const i = +e.target.dataset.i, k = e.target.dataset.k;
+        if (e.target.type === "checkbox") rooms[i][k] = e.target.checked;
+        else rooms[i][k] = k === "name" ? e.target.value : Math.max(0, parseFloat(e.target.value) || 0);
+        recalc();
+      });
+    });
+    host.querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        if (rooms.length > 1) { rooms.splice(+e.target.dataset.del, 1); renderRooms(); recalc(); }
+      });
+    });
+  }
+
+  // Deterministic JS VoiceScopeParser — mirrors Swift TruckBidCore/VoiceScopeParser.swift 1:1
+  function parseVoiceScope(raw) {
+    const numWords = {
+      "twenty-four":"24","twenty four":"24","twenty-two":"22","twenty two":"22","twenty":"20",
+      "nineteen":"19","eighteen":"18","seventeen":"17","sixteen":"16","fifteen":"15","fourteen":"14",
+      "thirteen":"13","twelve":"12","eleven":"11","ten":"10","nine":"9","eight":"8","seven":"7",
+      "six":"6","five":"5","four":"4","three":"3","two":"2","one":"1","zero":"0"
+    };
+    const kwList = [
+      ["living room","Living Room"],["family room","Family Room"],["great room","Great Room"],
+      ["primary bedroom","Primary Bedroom"],["master bedroom","Master Bedroom"],["master bed","Master Bedroom"],
+      ["guest bedroom","Guest Bedroom"],["bedroom","Bedroom"],["kitchen","Kitchen"],["dining room","Dining Room"],
+      ["hallway","Hallway"],["main hall","Main Hall"],["foyer","Foyer & Entry"],["entryway","Entryway"],
+      ["office","Home Office"],["bathroom","Bathroom"],["nursery","Nursery"],["basement","Basement"],["garage","Garage"]
+    ];
+    let lower = raw.toLowerCase();
+    for (const [w, d] of Object.entries(numWords)) {
+      lower = lower.replace(new RegExp("\\b" + w.replace("-", "\\-") + "\\b", "g"), d);
+    }
+    const clauses = lower.replace(/\.(?!\d)/g, "\n").split(/[;\n]/).map(s => s.trim()).filter(Boolean);
+    const dimRe = /(\d+(?:\.\d+)?)\s*(?:'|ft|feet)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)(?:\s*(?:'|ft|feet)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(?:'|ft|foot|feet)?)?/g;
+    const notes = [];
+    const added = [];
+
+    for (const clause of clauses) {
+      const ms = [...clause.matchAll(dimRe)];
+      ms.forEach((m, idx) => {
+        const L = parseFloat(m[1]), W = parseFloat(m[2]);
+        if (!(L >= 3 && W >= 3 && L <= 120 && W <= 120)) return;
+        const prevEnd = idx > 0 ? ms[idx - 1].index + ms[idx - 1][0].length : 0;
+        const nextStart = idx + 1 < ms.length ? ms[idx + 1].index : clause.length;
+        const prefix = clause.slice(prevEnd, m.index);
+        let suffix = clause.slice(m.index + m[0].length, nextStart);
+        if (idx + 1 < ms.length) {
+          let cut = suffix.length;
+          for (const [pat] of kwList) {
+            const p = suffix.indexOf(pat);
+            if (p !== -1 && p < cut) cut = p;
+          }
+          suffix = suffix.slice(0, cut);
+        }
+        let best = null;
+        for (const [pat, title] of kwList) {
+          const p = prefix.lastIndexOf(pat);
+          if (p !== -1) {
+            const endP = p + pat.length;
+            if (!best || endP > best.endP || (endP === best.endP && pat.length > best.len)) {
+              best = { p, endP, len: pat.length, title };
+            }
+          }
+        }
+        const name = best ? best.title : (kwList.find(([pat]) => suffix.includes(pat))?.[1] || `Room ${rooms.length + added.length + 1}`);
+        const ownPrefix = best ? prefix.slice(best.p) : (idx === 0 ? prefix : "");
+        const scopeTxt = ownPrefix + " " + suffix;
+        let H = 9;
+        if (m[3] && +m[3] >= 6 && +m[3] <= 24) H = +m[3];
+        else {
+          const hm = scopeTxt.match(/(\d+(?:\.\d+)?)\s*(?:'|ft|foot|feet)\s*(?:high|tall|ceilings?)/);
+          if (hm && +hm[1] >= 6 && +hm[1] <= 24) H = +hm[1];
+        }
+        const wm = scopeTxt.match(/(\d+)\s*windows?/);
+        const win = wm ? +wm[1] : (/\bno\s+windows?\b/.test(scopeTxt) ? 0 : 1);
+        const dm = scopeTxt.match(/(\d+)\s*doors?/);
+        const door = dm ? +dm[1] : (/\bwith\s+no\s+doors?\b/.test(suffix) ? 0 : 1);
+        const vaulted = /vaulted|cathedral/.test(scopeTxt);
+        const dark = /dark color|deep color|3 coat|navy|charcoal/.test(scopeTxt);
+        added.push({ name, L, W, H, win, door, vaulted, dark });
+        notes.push(`+${name} (${L}'×${W}'×${H}')`);
+      });
+    }
+    if (added.length) rooms.push(...added);
+
+    const segs = lower.replace(/\.(?!\d)/g, "|").replace(/\b(?:but|however|except)\b/g, "|").split(/[;,\n|]/).map(s => s.trim()).filter(Boolean);
+    let toggled = false;
+    for (const seg of segs) {
+      if (/(?:no|drop|skip|without|exclude)\b[^|]{0,36}\bceilings?\b/.test(seg)) { scopeState.ceilings = false; toggled = true; notes.push("Ceilings OFF"); }
+      else if (/(?:include|add|with|paint)\b[^|]{0,36}\bceilings?\b/.test(seg)) { scopeState.ceilings = true; toggled = true; notes.push("Ceilings ON"); }
+      if (/(?:no|drop|skip|without|exclude)\b[^|]{0,36}\b(?:baseboards?|trim)\b/.test(seg)) { scopeState.baseboards = false; toggled = true; notes.push("Baseboards OFF"); }
+      else if (/(?:include|add|with|paint)\b[^|]{0,36}\b(?:baseboards?|trim)\b/.test(seg)) { scopeState.baseboards = true; toggled = true; notes.push("Baseboards ON"); }
+      if (/(?:drop|skip|without|exclude)\b[^|]{0,36}\bdoors?\b/.test(seg)) { scopeState.doors = false; toggled = true; notes.push("Doors OFF"); }
+      else if (/(?:include|add|with|paint)\b[^|]{0,36}\bdoors?\b/.test(seg)) { scopeState.doors = true; toggled = true; notes.push("Doors ON"); }
+    }
+    if (lower.includes("popcorn") && !scopeState.exclusions.some(x => x.includes("Popcorn"))) {
+      scopeState.exclusions.push("Popcorn ceiling scraping or asbestos testing"); notes.push("+Popcorn excl.");
+    }
+    if (toggled || added.length) scopeState.rev += 1;
+    document.getElementById("sc-ceil").checked = scopeState.ceilings;
+    document.getElementById("sc-trim").checked = scopeState.baseboards;
+    document.getElementById("sc-doors").checked = scopeState.doors;
+    document.getElementById("voice-log").textContent = notes.length ? "✓ " + notes.join(" · ") : "Try e.g. 'Bedroom 14 by 12, 2 windows, drop ceilings'";
+    renderRooms(); recalc();
+  }
+
+  function recalc() {
+    document.getElementById("p-company").textContent = (document.getElementById("in-company").value || "YOUR PAINTING CO").toUpperCase();
+    document.getElementById("p-client").textContent = document.getElementById("in-client").value || "Homeowner";
+    document.getElementById("p-addr").textContent = document.getElementById("in-addr").value || "";
+    document.getElementById("p-rev").textContent = `Rev v${scopeState.rev}`;
+    document.getElementById("rev-pill").textContent = `Rev v${scopeState.rev}`;
+    document.getElementById("p-exclusions").textContent = scopeState.exclusions.join("; ") + ".";
+
+    let totWall = 0, totCeil = 0, totTrim = 0, totDoors = 0, wallGalRaw = 0;
+    const printRows = [];
+    rooms.forEach(r => {
+      const mult = r.vaulted ? 1.25 : 1.0;
+      const gross = 2 * (r.L + r.W) * r.H * mult;
+      const netW = Math.max(0, gross - r.win * 15 - r.door * 21);
+      const ceilA = r.L * r.W * (r.vaulted ? 1.12 : 1.0);
+      const trimLf = Math.max(0, 2 * (r.L + r.W) - r.door * 3);
+      totWall += netW;
+      totCeil += ceilA;
+      totTrim += trimLf;
+      totDoors += r.door;
+      const coats = r.dark ? 3 : 2;
+      wallGalRaw += (netW * coats / 375) * 1.1;
+      printRows.push(`<tr><td><strong>${r.name}</strong>${r.vaulted ? " (Vaulted)" : ""}${r.dark ? " (3-Coat)" : ""}</td><td>${r.L}' × ${r.W}' × ${r.H}'</td><td>${r.win}w / ${r.door}d</td><td>${Math.round(netW)} sf</td><td>${Math.round(ceilA)} sf</td><td>${Math.round(trimLf)} lf</td></tr>`);
+    });
+    document.getElementById("print-room-tbody").innerHTML = printRows.join("");
+
+    const effCeil = scopeState.ceilings ? totCeil : 0;
+    const effTrim = scopeState.baseboards ? totTrim : 0;
+    const effDoors = scopeState.doors ? totDoors : 0;
+
+    const wallGal = totWall > 0 ? Math.max(1, Math.ceil(wallGalRaw)) : 0;
+    const ceilGal = effCeil > 0 ? Math.max(1, Math.ceil((effCeil * 2 / 375) * 1.1)) : 0;
+    const trimGal = effTrim > 0 ? Math.max(1, Math.ceil((effTrim / 120) * 1.1)) : 0;
+    const doorGal = effDoors > 0 ? Math.max(1, Math.ceil((effDoors * 2 / 10) * 1.1)) : 0;
+
+    const lWall = parseFloat(document.getElementById("r-wall").value) || 1.85;
+    const lCeil = parseFloat(document.getElementById("r-ceil").value) || 1.15;
+    const lTrim = parseFloat(document.getElementById("r-trim").value) || 2.35;
+    const lDoor = parseFloat(document.getElementById("r-door").value) || 78;
+    const galG = parseFloat(document.getElementById("r-gal-g").value) || 56;
+    const galB = parseFloat(document.getElementById("r-gal-b").value) || 68;
+    const galX = parseFloat(document.getElementById("r-gal-x").value) || 82;
+    const markup = 1 + (parseFloat(document.getElementById("r-markup").value) || 0) / 100;
+    const sundries = totWall > 0 ? 145 : 0;
+
+    let darkExtraLabor = 0;
+    rooms.forEach(r => {
+      if (r.dark) {
+        const mult = r.vaulted ? 1.25 : 1.0;
+        const netW = Math.max(0, 2 * (r.L + r.W) * r.H * mult - r.win * 15 - r.door * 21);
+        darkExtraLabor += netW * (lWall * 0.35);
+      }
+    });
+
+    const gpPct = (total, laborD, rawMat) => {
+      if (total <= 0) return 100;
+      const directCost = rawMat + laborD * 0.32;
+      return Math.round(Math.max(0, ((total - directCost) / total) * 100) * 10) / 10;
+    };
+
+    const gLaborD = totWall * lWall + darkExtraLabor;
+    const gLabor = Math.round(gLaborD);
+    const gRawMat = wallGal * galG + sundries;
+    const gMat = Math.round(gRawMat * markup);
+    const gTot = round10(gLabor + gMat);
+    const gGP = gpPct(gTot, gLaborD, gRawMat);
+
+    const bLaborD = totWall * (lWall + 0.15) + darkExtraLabor + effCeil * lCeil + effTrim * lTrim;
+    const bLabor = Math.round(bLaborD);
+    const bRawMat = wallGal * galB + ceilGal * 42 + trimGal * 64 + sundries * 1.25;
+    const bMat = Math.round(bRawMat * markup);
+    const bTot = round10(bLabor + bMat);
+    const bGP = gpPct(bTot, bLaborD, bRawMat);
+
+    const xLaborD = totWall * (lWall + 0.30) + darkExtraLabor + effCeil * lCeil + effTrim * (lTrim + 0.35) + effDoors * lDoor;
+    const xLabor = Math.round(xLaborD);
+    const xRawMat = wallGal * galX + ceilGal * 48 + (trimGal + doorGal) * 86 + sundries * 1.5;
+    const xMat = Math.round(xRawMat * markup);
+    const xTot = round10(xLabor + xMat);
+    const xGP = gpPct(xTot, xLaborD, xRawMat);
+
+    document.getElementById("out-wall").textContent = Math.round(totWall).toLocaleString();
+    document.getElementById("out-ceil").textContent = Math.round(effCeil).toLocaleString();
+    document.getElementById("out-trim").textContent = Math.round(effTrim).toLocaleString();
+    document.getElementById("out-gal").textContent = `${wallGal} / ${ceilGal} / ${trimGal}`;
+
+    const tiers = [
+      {
+        rec: false, badge: "GOOD · STANDARD", name: "Walls Refresh", price: gTot, gp: gGP,
+        spec: "SW SuperPaint® Matte (2 coats)", labor: gLabor, mat: gMat,
+        bullets: [`2 coats on ${Math.round(totWall).toLocaleString()} net wall sq ft (${wallGal} gal)`, "Full masking, drop cloths & light spackle", "1-Year Workmanship Warranty"],
+      },
+      {
+        rec: true, badge: "BETTER · RECOMMENDED", name: "Full Room Refresh", price: bTot, gp: bGP,
+        spec: "SW Duration® + ProClassic® Trim", labor: bLabor, mat: bMat,
+        bullets: [
+          `Washable Duration® walls (${wallGal} gal)`,
+          `${scopeState.ceilings ? `Flat ceilings (${Math.round(effCeil).toLocaleString()} sf · ${ceilGal} gal)` : "Ceilings excluded"}${scopeState.baseboards ? ` + ${Math.round(effTrim)} lf trim` : " · trim excluded"}`,
+          "Nail-pop prep, caulk & 2-Year Warranty"
+        ],
+      },
+      {
+        rec: false, badge: "BEST · SHOWCASE", name: "Emerald® Complete", price: xTot, gp: xGP,
+        spec: "SW Emerald® + Urethane Enamel", labor: xLabor, mat: xMat,
+        bullets: [
+          "Flagship Emerald® washable finish",
+          scopeState.doors ? `Prep & enamel all ${effDoors} doors & casings` : "Doors excluded per client request",
+          "Level-4 skim check & 3-Year Warranty"
+        ],
+      },
+    ];
+
+    document.getElementById("tiers-out").innerHTML = tiers.map(t => `
+      <div class="tier-card ${t.rec ? "rec" : ""}">
+        <div>
+          <div class="tier-badge">${t.badge}</div>
+          <div style="text-align:center;"><span class="gp-pill ${t.gp < 48 ? "low" : ""}">${t.gp < 48 ? "⚠ Low GP " : "GP "}${t.gp.toFixed(1)}%</span></div>
+          <div class="tier-name">${t.name}</div>
+          <div class="tier-price">${fmtMoney(t.price)}</div>
+          <div class="tier-dep">30% Deposit: ${fmtMoney(t.price * 0.3)}</div>
+          <div class="tier-spec">${t.spec}</div>
+          <ul class="tier-ul">${t.bullets.map(b => `<li>• ${b}</li>`).join("")}</ul>
+        </div>
+        <div class="tier-split">Labor ${fmtMoney(t.labor)} · Mat ${fmtMoney(t.mat)}</div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("add-room-btn").addEventListener("click", () => {
+    rooms.push({ name: `Bedroom ${rooms.length}`, L: 12, W: 11, H: 8, win: 1, door: 1, vaulted: false, dark: false });
+    renderRooms(); recalc();
+  });
+  document.getElementById("parse-voice-btn").addEventListener("click", () => {
+    parseVoiceScope(document.getElementById("voice-input").value || "");
+  });
+  document.querySelectorAll("[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("voice-input").value = btn.dataset.sample;
+      parseVoiceScope(btn.dataset.sample);
+    });
+  });
+  document.getElementById("mic-btn").addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const log = document.getElementById("voice-log");
+    if (!SR) { log.textContent = "Browser speech API unavailable — tap a sample chip or type above!"; return; }
+    const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+    log.textContent = "Listening... speak room dimensions & scope";
+    rec.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      document.getElementById("voice-input").value = txt;
+      parseVoiceScope(txt);
+    };
+    rec.onerror = () => { log.textContent = "Mic denied or unavailable — tap a sample chip above."; };
+    rec.start();
+  });
+  [["sc-ceil","ceilings"],["sc-trim","baseboards"],["sc-doors","doors"]].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener("change", e => {
+      scopeState[key] = e.target.checked;
+      scopeState.rev += 1;
+      recalc();
+    });
+  });
+  ["in-company","in-client","in-addr","r-wall","r-ceil","r-trim","r-gal-g","r-gal-b","r-gal-x","r-door","r-markup"].forEach(id => {
+    document.getElementById(id).addEventListener("input", recalc);
+  });
+  renderRooms(); recalc();
+
+  document.getElementById("waitlist-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = {
+      email: document.getElementById("wl-email").value.trim(),
+      trade: document.getElementById("wl-trade").value,
+      wtp: document.getElementById("wl-price").value,
+      pain: document.getElementById("wl-pain").value.trim(),
+      ts: new Date().toISOString(),
+    };
+    const st = document.getElementById("wl-status");
+    st.style.display = "block";
+    if (FORMSPREE_ENDPOINT) {
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          st.textContent = "✓ You're on the Founding 50 list! Watch your inbox for the iOS TestFlight invite.";
+          e.target.reset();
+          return;
+        }
+      } catch {}
+    }
+    // Zero-backend fallback: opens pre-filled mailto so no lead is ever dropped
+    const subject = encodeURIComponent(`[TruckBid Founding Beta] ${payload.trade} (${payload.wtp})`);
+    const body = encodeURIComponent(`Email: ${payload.email}\nTrade: ${payload.trade}\nFair Price: ${payload.wtp}\nBiggest Frustration: ${payload.pain || "(none)"}\n`);
+    st.innerHTML = `✓ Saved! Click <a href="mailto:leonlopez202588@gmail.com?subject=${subject}&body=${body}" style="color:#1b4d3e;text-decoration:underline;">here to send your 1-click beta confirmation email</a> (or email leonlopez202588@gmail.com).`;
+    window.location.href = `mailto:leonlopez202588@gmail.com?subject=${subject}&body=${body}`;
+  });
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1b4d3e"/>
+  <path d="M12 20V12h8M44 12h8v8M12 44v8h8M44 52h8v-8" fill="none" stroke="#f2be38" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 28l14-9 14 9" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="32" y="48" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="900" font-size="22" letter-spacing="-1">TB</text>
+</svg>

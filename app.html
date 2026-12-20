@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruckBid Web Studio — 90-Second Offline Painting &amp; Contractor Estimator</title>
+  <meta name="description" content="Free offline-first Good/Better/Best painting estimator, trilingual voice parser, driveway e-signature, paint store PO, and final invoice PDF generator." />
+  <meta name="theme-color" content="#1b4d3e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-group">
+    <a href="index.html" class="brand-mark" title="TruckBid Home" style="text-decoration:none;">TB</a>
+    <div style="min-width:0;">
+      <div class="brand-title">TruckBid</div>
+      <div class="brand-sub" data-i18n="brandSub">Web Studio · 100% Offline PWA</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a href="index.html" class="btn btn-outline btn-sm" data-i18n="backToSite">← Site</a>
+    <button type="button" class="btn btn-outline btn-sm" id="lang-toggle-btn">🌐 中文</button>
+    <button type="button" class="btn btn-soft btn-sm" id="open-rates-btn" data-i18n="rateSheetBtn">Rate Sheet &amp; Logo</button>
+    <button type="button" class="btn btn-primary btn-sm" id="top-preview-btn" data-i18n="topPreviewBtn">Preview / Print PDF</button>
+  </div>
+</header>
+
+<nav class="mobile-jump-bar no-print" aria-label="Section quick jump">
+  <button type="button" class="pill-btn active" data-jump="sidebar" data-i18n="jumpQuotes">Quotes</button>
+  <button type="button" class="pill-btn" data-jump="editor" data-i18n="jumpEditor">Editor</button>
+  <button type="button" class="pill-btn" data-jump="preview" data-i18n="jumpPreview">Live PDF</button>
+</nav>
+
+<main class="workspace">
+  <!-- LEFT: Pipeline KPI + Multi-Quote Manager -->
+  <aside class="sidebar" id="pane-sidebar">
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-val money" id="kpi-pipeline">$5,080</div><div class="kpi-sub" data-i18n="activePipeline">Active Pipeline</div></div>
+        <div class="kpi-cell"><div class="kpi-val" id="kpi-count">1</div><div class="kpi-sub" data-i18n="quotesLbl">Quotes</div></div>
+        <div class="kpi-cell"><div class="kpi-val" id="kpi-signed">0</div><div class="kpi-sub" data-i18n="signedLbl">E-Signed</div></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="new-bid-btn" style="width:100%;" data-i18n="newBid">+ New 90-Second Bid</button>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar" id="filter-bar">
+        <button type="button" class="pill-btn active" data-filter="all" data-i18n="filterAll">All</button>
+        <button type="button" class="pill-btn" data-filter="open" data-i18n="filterOpen">Open</button>
+        <button type="button" class="pill-btn" data-filter="signed" data-i18n="filterSigned">E-Signed</button>
+      </div>
+      <input type="text" class="search-input" id="search-quotes" placeholder="Search client, address, or quote #" />
+      <div class="quote-list" id="quote-list"></div>
+      <div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-outline btn-sm" id="export-json-btn" style="flex:1;" data-i18n="exportBackup">Export Backup</button>
+        <label class="btn btn-outline btn-sm" style="flex:1;cursor:pointer;">
+          <span data-i18n="importBackup">Import</span>
+          <input type="file" id="import-json-input" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: 3-Step Driveway Estimator -->
+  <section class="editor-col" id="pane-editor">
+    <div class="step-tabs" role="tablist">
+      <button type="button" class="step-tab active" data-step="1" data-i18n="tab1">1. Rooms</button>
+      <button type="button" class="step-tab" data-step="2" data-i18n="tab2">2. Voice &amp; Photos</button>
+      <button type="button" class="step-tab" data-step="3" data-i18n="tab3">3. Bid &amp; E-Sign</button>
+    </div>
+
+    <!-- STEP 1: Client + Rooms -->
+    <div id="step-1" class="step-pane" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="sec-lbl">
+          <span data-i18n="jobClient">JOB &amp; CLIENT</span>
+          <button type="button" class="btn btn-danger-soft btn-xs" id="delete-current-btn" data-i18n="deleteQuoteBtn">Delete Quote</button>
+        </div>
+        <div class="field-grid-2" style="margin-bottom:8px;">
+          <label class="fld"><span data-i18n="clientName">Client Name</span><input type="text" id="ed-client" /></label>
+          <label class="fld"><span data-i18n="clientPhone">Client Phone (SMS)</span><input type="text" id="ed-phone" /></label>
+        </div>
+        <div class="field-grid-2">
+          <label class="fld"><span data-i18n="propertyAddr">Property Address</span><input type="text" id="ed-addr" /></label>
+          <label class="fld"><span data-i18n="scheduleLbl">Schedule &amp; Validity</span><input type="text" id="ed-days" /></label>
+        </div>
+      </div>
+
+      <div class="stats-4">
+        <div class="stat-mini"><div class="v" id="st-wall">1,377</div><div class="l" data-i18n="netWall">Net Wall sf</div></div>
+        <div class="stat-mini"><div class="v" id="st-ceil">612</div><div class="l" data-i18n="ceilingSf">Ceiling sf</div></div>
+        <div class="stat-mini"><div class="v" id="st-trim">156</div><div class="l" data-i18n="trimLf">Baseboard lf</div></div>
+        <div class="stat-mini"><div class="v" id="st-gal">9/4/2</div><div class="l" data-i18n="galWCT">Gal (W/C/T)</div></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl">
+          <span data-i18n="quickPresets">1-TAP QUICK ROOMS</span>
+          <button type="button" class="btn btn-primary btn-sm" id="add-room-btn" data-i18n="addRoom">+ Add Room</button>
+        </div>
+        <div class="chip-row" style="margin-bottom:12px;">
+          <button type="button" class="pill-btn" data-preset="master" data-i18n="presetMaster">+ Master 15×14</button>
+          <button type="button" class="pill-btn" data-preset="living" data-i18n="presetLiving">+ Living 18×14</button>
+          <button type="button" class="pill-btn" data-preset="hall" data-i18n="presetHall">+ Hall 18×5</button>
+          <button type="button" class="pill-btn" data-preset="kitchen" data-i18n="presetKitchen">+ Kitchen 12×10</button>
+        </div>
+        <div class="sec-lbl"><span id="rooms-count-lbl">ROOMS (3)</span></div>
+        <div id="rooms-editor"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Trilingual Voice, Scope Toggles, Add-Ons, Photos, Exclusions -->
+    <div id="step-2" class="step-pane" style="display:none;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="voice-panel">
+          <div class="sec-lbl forest" style="margin-bottom:6px;">
+            <span data-i18n="voiceHdr">OFFLINE TRILINGUAL VOICE / FIELD-NOTE PARSER</span>
+            <button type="button" class="btn btn-primary btn-xs" id="mic-btn" data-i18n="micStart">Dictate Mic</button>
+          </div>
+          <p style="font-size:12px;color:var(--sub);margin-bottom:8px;" data-i18n="voiceDesc">
+            Dictate or paste messy truck-cab notes in English, Español, or 中文 (meters auto-convert to ft) → deterministic US English quotes.
+          </p>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--sub);" data-i18n="micLang">Mic Language:</span>
+            <button type="button" class="pill-btn active" data-dlang="en-US">EN</button>
+            <button type="button" class="pill-btn" data-dlang="es-US">ES</button>
+            <button type="button" class="pill-btn" data-dlang="zh-CN">中文</button>
+          </div>
+          <div class="chip-row" id="voice-samples" style="margin-bottom:8px;"></div>
+          <textarea id="voice-text" rows="3" placeholder="e.g. Add guest bedroom 14 by 12, 2 windows, drop ceilings but keep baseboards..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="parse-voice-btn" data-i18n="parseBtn">Parse Scope &amp; Update Quote</button>
+          </div>
+          <div class="voice-notes" id="voice-notes"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl" data-i18n="togglesHdr">CHANGE-ORDER SCOPE TOGGLES (ZERO RETYPING)</div>
+        <label class="toggle-row"><span data-i18n="incCeil">Include Flat Ceilings (Better / Best)</span><input type="checkbox" id="tg-ceil" /></label>
+        <label class="toggle-row"><span data-i18n="incTrim">Include Baseboard Trim (Better / Best)</span><input type="checkbox" id="tg-trim" /></label>
+        <label class="toggle-row"><span data-i18n="incDoors">Include Doors &amp; Casings (Best Tier)</span><input type="checkbox" id="tg-doors" /></label>
+        <button type="button" class="btn btn-soft" id="log-rev-btn" style="width:100%;margin-top:10px;" data-i18n="logRevBtn">Log Change-Order Revision</button>
+        <div id="rev-history" style="margin-top:10px;font-size:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl">
+          <span data-i18n="extrasHdr">CUSTOM ADD-ONS &amp; PREP ITEMS</span>
+          <span id="extras-sum-badge" style="color:var(--forest);font-weight:900;"></span>
+        </div>
+        <div class="chip-row" style="margin-bottom:9px;">
+          <button type="button" class="pill-btn" data-addon="Drywall Patch &amp; Texture Match|180" data-i18n="addonDrywall">+ Drywall Patch $180</button>
+          <button type="button" class="pill-btn" data-addon="High Stairwell Scaffolding Setup|320" data-i18n="addonStair">+ Stairwell Setup $320</button>
+          <button type="button" class="pill-btn" data-addon="Oil-Based Stain-Blocking Primer|140" data-i18n="addonStain">+ Stain-Block $140</button>
+          <button type="button" class="pill-btn" data-addon="Feature Accent Wall (3-Coat)|240" data-i18n="addonAccent">+ Accent Wall $240</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="custom-addon-title" placeholder="Custom add-on (e.g. Move heavy sofa)" />
+          <input type="number" id="custom-addon-amt" placeholder="$" style="width:92px;flex-shrink:0;" min="1" />
+          <button type="button" class="btn btn-primary btn-sm" id="add-custom-addon-btn">+</button>
+        </div>
+        <div id="extras-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl forest" data-i18n="photosHdr">JOB-SITE CONDITION PHOTOS (AUTO PDF PAGE 2)</div>
+        <p style="font-size:12px;color:var(--sub);margin-bottom:9px;" data-i18n="photosDesc">
+          Attach pre-existing wall cracks, water stains, or trim dents so homeowners never dispute prep work. Automatically prints as Page 2.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            <span data-i18n="addPhotosBtn">+ Upload Site Photos</span>
+            <input type="file" id="site-photo-input" accept="image/*" multiple style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-soft btn-sm" id="add-sample-photo-btn" data-i18n="addSamplePhotoBtn">+ Add Sample Prep Photo</button>
+        </div>
+        <div class="photo-list" id="photo-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl" data-i18n="exclHdr">SCOPE EXCLUSIONS (TAP TO TOGGLE ON PDF)</div>
+        <div class="excl-list" id="excl-list"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Document Mode, Tiers/Balance, E-Sign, Paint PO, Follow-Up SMS -->
+    <div id="step-3" class="step-pane" style="display:none;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="step-tabs" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+          <button type="button" class="step-tab active" data-docmode="proposal" data-i18n="modeProposal">3-Tier Proposal</button>
+          <button type="button" class="step-tab" data-docmode="invoice" data-i18n="modeInvoice">Final Invoice</button>
+        </div>
+        <div id="invoice-balance-panel" style="display:none;background:rgba(27,77,62,0.05);border:1.5px solid var(--forest);border-radius:12px;padding:12px;margin-bottom:12px;">
+          <div class="sec-lbl forest" data-i18n="invoiceHdr">FINAL INVOICE BALANCE</div>
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px;">
+            <span style="color:var(--sub);" data-i18n="contractTotal">Approved Contract Total</span>
+            <strong id="inv-total">$5,080</strong>
+          </div>
+          <label class="toggle-row" style="padding:6px 0;font-size:13px;">
+            <span id="inv-dep-lbl">Deposit Already Paid (-$1,524)</span>
+            <input type="checkbox" id="tg-dep-paid" />
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;">
+            <strong style="font-size:14px;" data-i18n="balanceDue">BALANCE DUE</strong>
+            <strong id="inv-balance" style="font-size:24px;color:var(--forest);">$5,080</strong>
+          </div>
+        </div>
+
+        <div id="boss-profit-box" style="background:rgba(27,77,62,0.06);border:1px solid rgba(27,77,62,0.22);border-radius:12px;padding:11px 13px;margin-bottom:11px;">
+          <div style="font-size:10px;font-weight:900;color:var(--forest);letter-spacing:0.04em;margin-bottom:5px;" data-i18n="bossProfitHdr">BOSS DAILY PROFIT (PRIVATE · NOT ON PDF)</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-size:10.5px;color:var(--sub);font-weight:700;" data-i18n="bossNetDayLbl">Your Net / Day</div>
+              <div id="boss-daily-val" style="font-size:21px;font-weight:900;color:var(--forest);font-variant-numeric:tabular-nums;">$1,800/d</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="boss-days-lbl" style="font-size:12px;font-weight:800;color:var(--ink);">Est. 2.0 days · 2-person crew</div>
+              <div id="boss-breakdown-lbl" style="font-size:10.5px;color:var(--sub);">Paint -$1,089 · Helper -$480 · Net $3,511</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tier-picker-cards" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl">
+          <span data-i18n="sigHdr">DRIVEWAY E-SIGNATURE (EMBEDS ON PDF)</span>
+          <button type="button" class="btn btn-danger-soft btn-xs" id="clear-sig-btn" data-i18n="sigClear">Clear</button>
+        </div>
+        <input type="text" id="sig-name" placeholder="Client Printed Name" style="margin-bottom:8px;" />
+        <div class="sig-wrap">
+          <canvas id="sig-canvas" class="sig-canvas" width="520" height="130"></canvas>
+          <div class="sig-placeholder" id="sig-placeholder" data-i18n="sigHint">Sign here with mouse, finger, or Apple Pencil</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-lbl forest" data-i18n="poHdr">PAINT STORE COUNTER ORDER &amp; FOLLOW-UP SMS</div>
+        <div class="po-box" id="po-summary-box"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="btn btn-soft btn-sm" id="copy-po-btn" data-i18n="copyPOBtn">Copy Paint Store Material PO</button>
+          <button type="button" class="btn btn-outline btn-sm" id="copy-sms-btn" data-i18n="copySMSBtn">Copy Friendly Client Follow-Up SMS</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="main-preview-btn" style="width:100%;padding:13px;" data-i18n="previewPDFBtn">Preview &amp; Print / Save Branded PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Real-Time Client-Ready Vector Proposal / Final Invoice Sheet (also @media print target!) -->
+  <section class="preview-col" id="pane-preview">
+    <div class="preview-toolbar no-print">
+      <div style="font-size:12px;font-weight:800;color:var(--sub);" id="live-doc-status">LIVE CLIENT PDF · US-LETTER (1 PAGE)</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" id="open-full-preview-btn" data-i18n="fullScreenBtn">Full Screen</button>
+        <button type="button" class="btn btn-primary btn-sm" id="direct-print-btn" data-i18n="printSaveBtn">Print / Save Vector PDF</button>
+      </div>
+    </div>
+    <div class="paper-frame" id="print-document-root"></div>
+  </section>
+</main>
+
+<!-- RATE SHEET & BRANDING MODAL -->
+<div class="modal-backdrop" id="rates-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3 data-i18n="ratesTitle">My Rate Sheet, Logo &amp; Payment QR</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="close-rates-x">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--sub);" data-i18n="ratesSub">Your own $/sq ft labor &amp; paint account prices power every quote—zero AI guessing.</p>
+
+      <div style="display:flex;align-items:center;gap:12px;background:var(--bg);padding:12px;border-radius:12px;">
+        <img id="rate-logo-preview" src="" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;display:none;border:1px solid var(--border);" />
+        <div id="rate-logo-placeholder" class="brand-mark" style="width:48px;height:48px;font-size:16px;">TB</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:800;" data-i18n="logoTitle">Company Logo (PDF Top-Left)</div>
+          <div style="font-size:11px;color:var(--sub);" data-i18n="logoSub">PNG/JPG resized locally (100% offline)</div>
+        </div>
+        <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+          <span data-i18n="logoUpload">Upload Logo</span>
+          <input type="file" id="logo-file-input" accept="image/*" style="display:none;" />
+        </label>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="remove-logo-btn" style="display:none;" data-i18n="logoRemove">Remove</button>
+      </div>
+
+      <div class="field-grid-2">
+        <label class="fld"><span data-i18n="companyNameLbl">Company Name</span><input type="text" id="rt-company" /></label>
+        <label class="fld"><span data-i18n="taglineLbl">License / Tagline</span><input type="text" id="rt-tagline" /></label>
+      </div>
+      <div class="field-grid-2">
+        <label class="fld"><span data-i18n="contactLineLbl">Phone · Email · City</span><input type="text" id="rt-contact" /></label>
+        <label class="fld"><span data-i18n="qrLinkLbl">Payment QR Link (Stripe / Venmo / Zelle)</span><input type="url" id="rt-qr" placeholder="Optional: https://buy.stripe.com/... or venmo.com/u/..." /></label>
+      </div>
+      <div id="rate-qr-preview-row" style="display:flex;align-items:center;gap:12px;background:var(--bg);padding:10px 12px;border-radius:11px;border:1px solid var(--border);">
+        <div id="rate-qr-svg" style="background:#fff;padding:4px;border-radius:7px;border:1px solid var(--border);line-height:0;flex-shrink:0;"></div>
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:800;color:var(--forest);" data-i18n="qrPreviewLbl">Live Offline QR Preview</div>
+          <div id="rate-qr-url-lbl" style="font-size:11px;color:var(--sub);word-break:break-all;"></div>
+        </div>
+      </div>
+      <label class="toggle-row" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+        <span data-i18n="showSplitLbl">Show Labor / Material Split on Client PDF</span>
+        <input type="checkbox" id="rt-show-split" />
+      </label>
+
+      <div class="sec-lbl" style="margin-bottom:0;" data-i18n="laborRatesHdr">LABOR UNIT RATES (2-COAT STANDARD)</div>
+      <div class="field-grid-2">
+        <label class="fld"><span data-i18n="rtWallLbl">Walls ($/sq ft)</span><input type="number" step="0.05" id="rt-wall" /></label>
+        <label class="fld"><span data-i18n="rtCeilLbl">Ceilings ($/sq ft)</span><input type="number" step="0.05" id="rt-ceil" /></label>
+        <label class="fld"><span data-i18n="rtTrimLbl">Baseboards ($/lf)</span><input type="number" step="0.05" id="rt-trim" /></label>
+        <label class="fld"><span data-i18n="rtDoorLbl">Doors &amp; Casings ($/ea)</span><input type="number" step="1" id="rt-door" /></label>
+      </div>
+
+      <div class="sec-lbl" style="margin-bottom:0;" data-i18n="paintRatesHdr">PAINT ACCOUNT PRICES, MARKUP &amp; GUARDRAILS</div>
+      <div class="field-grid-3">
+        <label class="fld"><span data-i18n="rtGoodGalLbl">Good $/gal (SuperPaint)</span><input type="number" step="1" id="rt-gg" /></label>
+        <label class="fld"><span data-i18n="rtBetterGalLbl">Better $/gal (Duration)</span><input type="number" step="1" id="rt-gb" /></label>
+        <label class="fld"><span data-i18n="rtBestGalLbl">Best $/gal (Emerald)</span><input type="number" step="1" id="rt-gx" /></label>
+        <label class="fld"><span data-i18n="rtMarkupLbl">Material Markup (%)</span><input type="number" step="1" id="rt-markup" /></label>
+        <label class="fld"><span data-i18n="rtGpLbl">Min GP Guardrail (%)</span><input type="number" step="1" id="rt-gp" /></label>
+        <label class="fld"><span data-i18n="rtDepLbl">Required Deposit (%)</span><input type="number" step="5" id="rt-dep" /></label>
+      </div>
+
+      <div class="sec-lbl" style="margin-bottom:0;" data-i18n="taxCrewHdr">SALES TAX &amp; BOSS DAILY PROFIT (PRIVATE)</div>
+      <div class="field-grid-3">
+        <label class="fld"><span data-i18n="rtTaxModeLbl">Sales Tax Mode</span>
+          <select id="rt-tax-mode" style="width:100%;padding:8px 9px;border-radius:9px;border:1.2px solid var(--border);background:var(--bg);font-size:13px;font-weight:600;">
+            <option value="none" data-i18n="taxNoneOpt">No Tax</option>
+            <option value="materialsOnly" data-i18n="taxMatOpt">Materials Only</option>
+            <option value="entireJob" data-i18n="taxAllOpt">Entire Job</option>
+          </select>
+        </label>
+        <label class="fld"><span data-i18n="rtTaxPctLbl">Sales Tax (%)</span><input type="number" step="0.25" min="0" max="20" id="rt-tax-pct" /></label>
+        <label class="fld"><span data-i18n="rtCrewSizeLbl">Crew Size (Incl. Owner)</span><input type="number" step="1" min="1" max="8" id="rt-crew" /></label>
+        <label class="fld"><span data-i18n="rtHelperWageLbl">Helper Wage ($/day)</span><input type="number" step="20" min="0" id="rt-helper-wage" /></label>
+        <label class="fld"><span data-i18n="rtSpeedLbl">Speed (sf/painter/day)</span><input type="number" step="50" min="150" id="rt-speed" /></label>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button type="button" class="btn btn-primary" id="save-rates-btn" data-i18n="saveCloseRates">Save &amp; Apply to All Quotes</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN PDF PREVIEW MODAL -->
+<div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true">
+  <div class="modal-box wide">
+    <div class="modal-hdr">
+      <h3 data-i18n="modalPreviewTitle">Client-Ready Proposal / Invoice Preview</h3>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="modal-print-btn" data-i18n="printSaveBtn">Print / Save Vector PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" id="close-preview-btn" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" style="background:#e8eae6;">
+      <div class="paper-frame" id="modal-doc-clone"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
