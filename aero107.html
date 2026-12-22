@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Part 107 Exam Prep: Aero107 — Free METAR Decoder & FAA Drone Study App</title>
+  <meta name="description" content="Pass the FAA Part 107 Remote Pilot exam offline. Free interactive METAR decoder, airspace & sectional chart practice, and 100% on-device iOS exam prep." />
+  <style>
+    :root { --bg:#09111f; --card:#101c30; --ink:#f8fafc; --sub:#94a3b8; --accent:#38bdf8; --green:#22c55e; --border:rgba(148,163,184,.18); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:linear-gradient(180deg,#09111f 0%,#0b172a 100%); color:var(--ink); line-height:1.6; }
+    .wrap { max-width:860px; margin:0 auto; padding:42px 20px 72px; }
+    .pill { display:inline-block; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.5px; }
+    h1 { font-size:clamp(30px,5vw,44px); line-height:1.15; margin:16px 0 12px; }
+    .lead { font-size:17px; color:var(--sub); max-width:680px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0 36px; }
+    .btn { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:#04111d; text-decoration:none; font-weight:800; padding:13px 22px; border-radius:12px; font-size:15px; }
+    .btn-ghost { background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:14px; }
+    .feat { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .feat h3 { margin:0 0 6px; font-size:15px; color:var(--accent); }
+    .feat p { margin:0; font-size:13.5px; color:var(--sub); }
+    input[type="text"] { width:100%; background:#070e1a; color:var(--ink); border:1px solid rgba(56,189,248,.4); border-radius:10px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
+    .chip { background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--border); border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer; }
+    .chip:hover { border-color:var(--accent); color:var(--accent); }
+    .out { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
+    .kv { background:#070e1a; border:1px solid var(--border); border-radius:10px; padding:11px 12px; }
+    .kv b { display:block; font-size:11px; text-transform:uppercase; color:var(--sub); letter-spacing:.4px; }
+    .kv span { font-size:14px; font-weight:700; color:#fff; }
+    .legal { color:var(--green); }
+    .warn { color:#f59e0b; }
+    footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--border); color:var(--sub); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+    footer a { color:var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">AVAILABLE ON THE APP STORE · 100% OFFLINE iOS</span>
+  <h1>Part 107 Exam Prep: Aero107</h1>
+  <p class="lead">Master FAA Remote Pilot (14 CFR Part 107) airspace, sectional charts, METAR/TAF weather decoding, and realistic 60-question timed mock exams — 100% offline on iPhone &amp; iPad.</p>
+  <div class="cta-row">
+    <a class="btn" href="https://apps.apple.com/us/app/aero107-faa-drone-exam/id6849834865" target="_blank" rel="noopener">Download on the App Store (Free) →</a>
+    <a class="btn btn-ghost" href="#metar-tool">Try Free METAR Decoder ↓</a>
+  </div>
+
+  <div class="card" id="metar-tool">
+    <h2 style="margin-top:0">Free Interactive FAA Part 107 METAR Decoder</h2>
+    <p style="color:var(--sub);margin-top:4px;font-size:14px">Paste any FAA exam METAR or tap a real exam-style sample below to check Part 107 legal cloud clearance (500 ft below clouds, 3 SM visibility).</p>
+    <div class="chips">
+      <button class="chip" onclick="loadMetar('METAR KINK 121845Z 11012G18KT 15SM SKC 25/17 A3000')">Exam Sample: KINK (VFR)</button>
+      <button class="chip" onclick="loadMetar('METAR KMDW 121856Z 32005KT 1 1/2SM RA OVC007 17/16 A2980')">Exam Sample: KMDW (Low Ceiling)</button>
+      <button class="chip" onclick="loadMetar('METAR KLAX 140653Z 25008KT 6SM BR BKN012 18/15 A2992')">Exam Sample: KLAX (Max AGL Check)</button>
+    </div>
+    <input id="metarIn" type="text" value="METAR KLAX 140653Z 25008KT 6SM BR BKN012 18/15 A2992" oninput="decode()" />
+    <div class="out" id="metarOut"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Why Pilots Use Aero107</h2>
+    <div class="grid">
+      <div class="feat"><h3>Sectional Chart Figures</h3><p>Practice FAA Testing Supplement charts, Class B/C/D/E airspace floors, towers, and CTAF frequencies.</p></div>
+      <div class="feat"><h3>METAR &amp; TAF Drills</h3><p>Instant breakdown of ceilings (BKN/OVC), visibility (SM), wind gusts, and Part 107 500-ft cloud clearance math.</p></div>
+      <div class="feat"><h3>60-Question Mock Exams</h3><p>Timed FAA-style exams with weak-topic tracking, detailed explanations, and 100% offline availability.</p></div>
+    </div>
+  </div>
+
+  <div class="card" id="support">
+    <h2 style="margin-top:0">Support &amp; FAQ</h2>
+    <p style="color:var(--sub);font-size:14px"><strong>How do I restore my Pro unlock on a new iPhone?</strong> Open Aero107 → Settings / Pro → tap <em>Restore Purchases</em> using the same Apple Account.</p>
+    <p style="color:var(--sub);font-size:14px"><strong>Need help or spotted a question typo?</strong> Email <a style="color:var(--accent)" href="mailto:leonlopez202588@gmail.com">leonlopez202588@gmail.com</a> — we reply within 24 hours.</p>
+  </div>
+
+  <footer>
+    <span>© 2026 Mingzhou Guo · Part 107 Exam Prep: Aero107</span>
+    <span><a href="https://apps.apple.com/us/app/aero107-faa-drone-exam/id6849834865">App Store</a> · <a href="privacy.html">Privacy Policy</a> · <a href="mailto:leonlopez202588@gmail.com">Support</a></span>
+  </footer>
+</div>
+<script>
+function loadMetar(s){ document.getElementById('metarIn').value = s; decode(); }
+function decode(){
+  const raw = document.getElementById('metarIn').value.trim().toUpperCase();
+  const st = (raw.match(/\b([A-Z]{4})\b(?=\s+\d{6}Z)/)||[])[1] || '—';
+  const z  = (raw.match(/\b(\d{2})(\d{2})(\d{2})Z\b/)) || [];
+  const timeStr = z.length ? `Day ${z[1]} · ${z[2]}:${z[3]} UTC` : '—';
+  const w  = raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
+  const windStr = w ? `${w[1]}° at ${parseInt(w[2],10)} kt${w[3]?` (Gust ${parseInt(w[3],10)} kt)`:''}` : 'Calm / Not listed';
+  const visM = raw.match(/\b(?:(\d+)\s+)?(\d+\/\d+|\d+)SM\b/);
+  let visVal = null, visStr = '—';
+  if (visM){
+    visStr = visM[0];
+    let whole = visM[1] ? parseInt(visM[1],10) : 0;
+    if (visM[2].includes('/')){ const [a,b]=visM[2].split('/').map(Number); visVal = whole + a/b; }
+    else visVal = whole + parseInt(visM[2],10);
+  }
+  const clouds = [...raw.matchAll(/\b(SKC|CLR|FEW|SCT|BKN|OVC)(\d{3})?\b/g)];
+  let ceilFt = null;
+  let cloudDesc = clouds.map(c => c[2] ? `${c[1]} ${(parseInt(c[2],10)*100).toLocaleString()} ft AGL` : c[1]).join(', ') || 'None';
+  for (const c of clouds){
+    if ((c[1]==='BKN'||c[1]==='OVC') && c[2]){
+      const ft = parseInt(c[2],10)*100;
+      if (ceilFt === null || ft < ceilFt) ceilFt = ft;
+    }
+  }
+  const altM = raw.match(/\bA(\d{4})\b/);
+  const altStr = altM ? `${altM[1].slice(0,2)}.${altM[1].slice(2)} inHg` : '—';
+  let part107 = 'Check ceiling & visibility', cls = 'warn';
+  if (visVal !== null && visVal < 3){
+    part107 = `ILLEGAL (< 3 SM vis: ${visStr})`; cls = 'warn';
+  } else if (ceilFt !== null){
+    const maxAgl = Math.min(400, ceilFt - 500);
+    if (maxAgl <= 0){ part107 = `ILLEGAL (Ceiling ${ceilFt} ft < 500 ft clearance)`; cls = 'warn'; }
+    else { part107 = `LEGAL up to ${maxAgl} ft AGL (${ceilFt} - 500 ft)`; cls = 'legal'; }
+  } else if (visVal !== null && visVal >= 3){
+    part107 = 'LEGAL up to 400 ft AGL (VFR)'; cls = 'legal';
+  }
+  document.getElementById('metarOut').innerHTML = `
+    <div class="kv"><b>Station</b><span>${st}</span></div>
+    <div class="kv"><b>Report Time</b><span>${timeStr}</span></div>
+    <div class="kv"><b>Wind</b><span>${windStr}</span></div>
+    <div class="kv"><b>Visibility</b><span>${visStr}</span></div>
+    <div class="kv"><b>Clouds / Ceiling</b><span>${cloudDesc}</span></div>
+    <div class="kv"><b>Altimeter</b><span>${altStr}</span></div>
+    <div class="kv" style="grid-column:1/-1"><b>Part 107 Legal Flight Check (§107.51)</b><span class="${cls}">${part107}</span></div>
+  `;
+}
+decode();
+</script>
+</body>
+</html>
