@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Joey · 100% Offline, One-Time-Buyout iOS Pro Tools</title>
+  <meta name="description" content="Independent iOS studio building 100% offline, zero-cloud-bloat professional utilities powered by Apple Vision, Metal & RoomPlan. Lifetime buyout options — no forced subscriptions." />
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #131f38;
+      --ink: #f8fafc;
+      --sub: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.12), transparent 38%), linear-gradient(180deg, #070d19 0%, #0b1324 100%);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; margin: 16px 0 12px; letter-spacing: -0.02em; }
+    .lead { font-size: 17px; color: var(--sub); max-width: 680px; margin: 0 0 28px; }
+    .pillars { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+    .pillar {
+      font-size: 13px; font-weight: 600; color: #e2e8f0;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 10px;
+    }
+    .section-title {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--sub); margin: 34px 0 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.45); transform: translateY(-2px); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .status {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .live { background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .review { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .soon { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border); }
+    .tag { font-size: 12px; color: var(--sub); font-weight: 600; }
+    .card h2 { font-size: 19px; margin: 0 0 8px; line-height: 1.25; }
+    .card p { font-size: 14px; color: var(--sub); margin: 0 0 16px; flex: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #04111d; }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--ink); border: 1px solid var(--border); }
+    .tool-banner {
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(34,197,94,0.08));
+      border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 16px; padding: 22px; margin-top: 28px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .tool-banner h3 { margin: 0 0 4px; font-size: 18px; }
+    .tool-banner p { margin: 0; font-size: 14px; color: #cbd5e1; max-width: 560px; }
+    footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      color: var(--sub); font-size: 13px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">INDIE iOS STUDIO · ZERO-CLOUD · BUILT ON APPLE SILICON</span>
+  <h1>100% Offline iOS Pro Tools.<br/>Built to Own, Not Rent.</h1>
+  <p class="lead">Fast, native Swift apps powered by on-device Apple Vision, Metal, and RoomPlan. No account walls, no server lag, and lifetime one-time buyout options on every tool.</p>
+
+  <div class="pillars">
+    <span class="pillar">⚡ 100% On-Device Processing</span>
+    <span class="pillar">🔒 Zero Data Collection</span>
+    <span class="pillar">💳 One-Time Lifetime Buyout</span>
+    <span class="pillar">✈️ Works Offline Anywhere</span>
+  </div>
+
+  <div class="section-title">Live on the App Store</div>
+  <div class="grid">
+    <article class="card">
+      <div class="card-top">
+        <span class="status live">● Live Now</span>
+        <span class="tag">Aviation · FAA Exam</span>
+      </div>
+      <h2>Part 107 Exam Prep: Aero107</h2>
+      <p>Pass your FAA Commercial Drone license offline. Interactive METAR/TAF decoder, sectional chart airspace drills, and 60-question timed mock exams.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://apps.apple.com/us/app/aero107-faa-drone-exam/id6849834865" target="_blank" rel="noopener">App Store (Free) →</a>
+        <a class="btn btn-ghost" href="aero107.html">Free METAR Tool</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <span class="status live">● Live (Global)</span>
+        <span class="tag">Education · Exam Prep</span>
+      </div>
+      <h2>真题词透 · Kaoyan Vocab</h2>
+      <p>16-year postgraduate English exam vocabulary &amp; polysemy trainer focused on high-frequency traps and long-sentence parsing, 100% offline.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6846758296" target="_blank" rel="noopener">App Store →</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="tool-banner">
+    <div>
+      <h3>🛠 Free Browser Tool: FAA Part 107 METAR Decoder</h3>
+      <p>Paste any practice METAR to instantly check §107.51 cloud ceiling clearance (500 ft below BKN/OVC), visibility, winds, and max legal AGL. Zero signup.</p>
+    </div>
+    <a class="btn btn-primary" href="aero107.html#metar-tool">Open Free Decoder →</a>
+  </div>
+
+  <div class="section-title">In App Review &amp; Launching Next</div>
+  <div class="grid">
+    <article class="card">
+      <div class="card-top">
+        <span class="status review">● In App Review</span>
+        <span class="tag">LiDAR · Contractors</span>
+      </div>
+      <h2>Painting Estimator: TruckBid</h2>
+      <p>Scan rooms in 60 seconds with iPhone LiDAR RoomPlan, auto-subtract doors &amp; windows, calculate paint gallons, and send a client-ready PDF bid on site.</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href="index.html">Learn More →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <span class="status soon">Launching Next</span>
+        <span class="tag">E-Commerce · Apple Vision</span>
+      </div>
+      <h2>White Background: BatchWhite</h2>
+      <p>Batch-remove backgrounds from 50 product photos to pure #FFFFFF in seconds using on-device Apple Vision. Made for eBay, Amazon &amp; Poshmark sellers.</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href="batchwhite.html">Preview Specs →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <span class="status soon">Launching Next</span>
+        <span class="tag">Real Estate · Metal HDR</span>
+      </div>
+      <h2>Real Estate HDR: PropShot</h2>
+      <p>Capture 3-exposure bracketed interior shots and fuse balanced window pulls offline on iPhone — skip $1.50/photo cloud editors.</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href="propshot.html">Preview Specs →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <span class="status soon">Launching Next</span>
+        <span class="tag">Tattoo Artists · 1:1 Print</span>
+      </div>
+      <h2>Tattoo Stencil Print: Split</h2>
+      <p>Convert artwork into thermal-ready line stencils and tile sleeves or back pieces across exact 1:1 Letter/A4 sheets with alignment marks.</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href="tattoosplit.html">Preview Specs →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <span class="status soon">Launching Next</span>
+        <span class="tag">Study · Active Recall</span>
+      </div>
+      <h2>Image Occlusion: OccludeSnap</h2>
+      <p>Snap textbook diagrams or anatomy charts and auto-mask labels into spaced-repetition flashcards offline in 3 seconds.</p>
+      <div class="actions">
+        <a class="btn btn-ghost" href="occludesnap.html">Preview Specs →</a>
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <span>© 2026 Joey (<a href="https://x.com/Joeyj2og" target="_blank" rel="noopener">@Joeyj2og</a>) · Independent iOS Developer</span>
+    <span><a href="privacy.html">Privacy Policy</a> · <a href="mailto:leonlopez202588@gmail.com">Contact / Support</a></span>
+  </footer>
+</div>
+</body>
+</html>
