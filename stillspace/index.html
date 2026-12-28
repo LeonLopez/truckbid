@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StillSpace East — Free 10-Second Five Elements (BaZi) &amp; 2027 Fire Goat Calculator</title>
+  <meta name="description" content="Discover your 1,000-year-old Chinese Five Elements Day Master (BaZi), your 2027 Year of the Fire Goat forecast, and your modern Bedroom Feng Shui fix in 10 seconds." />
+  <style>
+    :root {
+      --bg: #F4EFE6;
+      --surface: #FBF8F2;
+      --ink: #1A1D1A;
+      --muted: #5C5B54;
+      --gold: #B87B48;
+      --gold-soft: rgba(184, 123, 72, 0.14);
+      --border: #DED5C7;
+      --sage: #3D6B52;
+      --crimson: #A8443A;
+      --dark: #151916;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", "Helvetica Neue", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .serif { font-family: "Baskerville", "Georgia", "Times New Roman", serif; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 36px 20px 80px; }
+
+    header {
+      text-align: center;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 6vw, 44px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .lead {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(26, 29, 26, 0.04);
+      margin-bottom: 24px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFDF9;
+      color: var(--ink);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--dark);
+      color: #F4EFE6;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s;
+    }
+    .btn-primary:hover { background: #262E28; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .note-tiny {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    #result { display: none; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-badge {
+      background: var(--dark);
+      color: #F4EFE6;
+      border-radius: 16px;
+      padding: 30px 26px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(198, 139, 89, 0.5);
+      color: #E4BE94;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .dm-title {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+    .dm-hanzi {
+      font-size: 56px;
+      line-height: 1;
+      color: #E4BE94;
+      opacity: 0.92;
+      font-family: "Songti SC", "STSong", "Georgia", serif;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(244, 239, 230, 0.14);
+    }
+    .pillar-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .pillar-lbl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #AFA89D; }
+    .pillar-val { font-size: 18px; color: #F4EFE6; margin-top: 2px; font-weight: 500; }
+    .pillar-sub { font-size: 11px; color: #C68B59; }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    .mini-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .mini-box h4 {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .do-tag { color: var(--sage); }
+    .dont-tag { color: var(--crimson); }
+
+    .share-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn-outline {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 16px;
+      border: 1px solid var(--ink);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: rgba(26, 29, 26, 0.06); }
+
+    .upsell {
+      background: linear-gradient(135deg, #1E241F 0%, #141815 100%);
+      color: #F4EFE6;
+      border-radius: 16px;
+      padding: 28px 24px;
+      border: 1px solid rgba(198, 139, 89, 0.35);
+    }
+    .upsell p { color: #CFC8BC; font-size: 14px; margin-bottom: 16px; }
+    .upsell-list { list-style: none; margin-bottom: 20px; font-size: 14px; color: #E8E1D5; }
+    .upsell-list li { padding: 4px 0; }
+    .upsell-list li::before { content: "✓  "; color: #C68B59; font-weight: 700; }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">StillSpace East &nbsp;&middot;&nbsp; Modern Feng Shui &amp; BaZi</div>
+      <h1 class="serif">Your 10-Second Five Elements<br/>&amp; 2027 Fire Goat Blueprint</h1>
+      <p class="lead">
+        Not fortune-telling — a 1,000-year-old Eastern personality &amp; spatial balance framework.
+        Enter your birth date to decode your Day Master element, your 2027 Ding Wei (Fire Goat) shift, and the exact bedroom Feng Shui fix for your nervous system.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="form-grid">
+        <div>
+          <label for="dob">Birth Date</label>
+          <input type="date" id="dob" value="1995-06-15" min="1920-01-01" max="2026-12-31" />
+        </div>
+        <div>
+          <label for="focus">2027 Priority</label>
+          <select id="focus">
+            <option value="sleep">Better Sleep &amp; Calm Bedroom</option>
+            <option value="career">Career Clarity &amp; Income Growth</option>
+            <option value="energy">Burnout Recovery &amp; Focus</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="calcBtn">Decode My Element &amp; 2027 Forecast</button>
+      <p class="note-tiny">100% private — calculated instantly in your browser using the exact 60-day Stem-Branch (Ganzhi) cycle. No signup required.</p>
+    </section>
+
+    <section id="result">
+      <div class="hero-badge">
+        <div class="hero-top">
+          <div>
+            <div class="pill" id="rPolarity">YANG WOOD &middot; DAY MASTER</div>
+            <h2 class="serif dm-title" id="rTitle">The Tall Cedar (Jia Wood)</h2>
+            <p id="rArchetype" style="color:#CFC8BC; font-size:14px; margin-top:8px; max-width:480px;"></p>
+          </div>
+          <div class="dm-hanzi" id="rHanzi">甲</div>
+        </div>
+        <div class="pillars">
+          <div class="pillar-box">
+            <div class="pillar-lbl">Day Pillar</div>
+            <div class="pillar-val" id="rDayPillar">—</div>
+            <div class="pillar-sub" id="rDayPillarEn">—</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-lbl">Birth Year Pillar</div>
+            <div class="pillar-val" id="rYearPillar">—</div>
+            <div class="pillar-sub" id="rYearZodiac">—</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-lbl">2027 Theme (丁未)</div>
+            <div class="pillar-val" id="r2027Tag">—</div>
+            <div class="pillar-sub">Starts Feb 4, 2027</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-kicker">2027 Year of the Fire Goat (Ding Wei · 丁未)</div>
+        <h3 class="serif section-title" id="r2027Headline">—</h3>
+        <p id="r2027Body" style="color:var(--muted); font-size:15px;"></p>
+        <div class="grid-2">
+          <div class="mini-box">
+            <h4 class="do-tag">✓ 2027 Power Move</h4>
+            <p id="r2027Do" style="font-size:14px;"></p>
+          </div>
+          <div class="mini-box">
+            <h4 class="dont-tag">✗ 2027 Burnout Trap</h4>
+            <p id="r2027Dont" style="font-size:14px;"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-kicker">Your Modern Bedroom Feng Shui Prescription</div>
+        <h3 class="serif section-title" id="rRoomTitle">—</h3>
+        <p id="rRoomDesc" style="color:var(--muted); font-size:15px;"></p>
+        <div class="grid-2">
+          <div class="mini-box">
+            <h4 class="do-tag">✓ Add to Your Room</h4>
+            <p id="rRoomAdd" style="font-size:14px;"></p>
+          </div>
+          <div class="mini-box">
+            <h4 class="dont-tag">✗ Remove This Week</h4>
+            <p id="rRoomRemove" style="font-size:14px;"></p>
+          </div>
+        </div>
+        <div class="share-row">
+          <button class="btn-outline" id="copyBtn">Copy My Element Summary</button>
+          <button class="btn-outline" id="checklistBtn">Free 6-Rule Bedroom Checklist ↓</button>
+        </div>
+      </div>
+
+      <div class="upsell" id="checklist">
+        <div class="section-kicker" style="color:#E4BE94;">Free Quick-Reference · StillSpace Bedroom Blueprint</div>
+        <h3 class="serif section-title" style="color:#F4EFE6;">6 Modern Feng Shui Rules That Instantly Calm Any Bedroom</h3>
+        <p>Before buying new furniture for 2027, check these 6 architectural fundamentals:</p>
+        <ul class="upsell-list">
+          <li><strong>Solid Wall Support:</strong> Place your headboard against a solid wall — never directly beneath an open window.</li>
+          <li><strong>Command Position:</strong> See the bedroom door from bed without your feet pointing straight into the doorway line.</li>
+          <li><strong>No Direct Mirror Reflection:</strong> Angle tall mirrors perpendicular to the mattress to stop subconscious night-time alertness.</li>
+          <li><strong>Symmetrical Nightstands:</strong> Match visual weight on both sides of the bed to signal relational &amp; nervous-system balance.</li>
+          <li><strong>Clear Under-Bed Airflow:</strong> Remove shoes, work boxes, and tangled cables from beneath where you sleep.</li>
+          <li><strong>2027 Fire-Goat Cooling Cue:</strong> Keep harsh blue screens off the nightstand and ground the room with warm travertine, linen, or ceramic earth tones.</li>
+        </ul>
+        <p style="margin-bottom:0; font-size:13px; color:#AFA89D;">
+          Want the full personalized 2027 monthly timing &amp; floor-plan audit when our studio guide opens? Follow <strong>@stillspaceeast</strong> on YouTube &amp; Instagram and comment <strong>MAP</strong> on our pinned post.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <p>&copy; 2027 StillSpace East &middot; Modern Feng Shui &amp; Five Elements Living</p>
+      <p style="margin-top:6px;">Follow daily visual layouts on YouTube &amp; Instagram: <strong>@stillspaceeast</strong></p>
+    </footer>
+  </div>
+
+  <script>
+    const STEMS = [
+      { ch: "甲", py: "Jia", el: "Wood", pol: "Yang", title: "The Tall Cedar (Yang Wood)",
+        archetype: "Direct, principled, and steady. You grow best with clear structure, deep roots, and long-horizon projects rather than chaotic multitasking.",
+        y2027Tag: "Output & Visibility",
+        y2027Head: "2027 Ignites Your Creative Output (Wood Feeds Fire)",
+        y2027Body: "In the 2027 Ding Wei Fire Goat year, Yin Fire draws out your ideas while Wei Earth turns your work into tangible wealth. Stop perfecting in silence — 2027 rewards shipping and speaking publicly.",
+        y2027Do: "Publish your work, pitch bigger roles, and monetize one signature skill before August.",
+        y2027Dont: "Over-giving your energy to everyone else's urgent requests until your own reserves dry out.",
+        roomTitle: "Ground Your Tall Wood Energy with Calm Water & Solid Backing",
+        roomDesc: "Yang Wood minds stay upright and vigilant even at night. A weak headboard or exposed window behind you quietly drains sleep depth.",
+        roomAdd: "A solid oak/fabric headboard against a full wall, deep charcoal or slate-blue linen accents (Water nourishes Wood), and one ceramic bedside vessel.",
+        roomRemove: "Tall spiky plants right beside the pillow and bright red/harsh overhead LED bulbs."
+      },
+      { ch: "乙", py: "Yi", el: "Wood", pol: "Yin", title: "The Flexible Vine (Yin Wood)",
+        archetype: "Adaptive, observant, and aesthetically sensitive. You read rooms effortlessly and succeed through smart positioning and strong alliances.",
+        y2027Tag: "Expression & Wealth",
+        y2027Head: "2027 Turns Subtle Taste Into Visible Momentum",
+        y2027Body: "Ding Fire acts like warm lamplight for Yin Wood — helping others finally see the value you quietly create, while Wei Earth stabilizes your finances.",
+        y2027Do: "Lean into design, communication, or niche advisory work where taste and empathy win.",
+        y2027Dont: "Absorbing other people's anxiety or saying yes to cluttered schedules out of politeness.",
+        roomTitle: "Soften Visual Noise & Protect Your Sanctuary Boundary",
+        roomDesc: "Yin Wood nervous systems absorb spatial clutter faster than any other element. Even a neat pile of work papers in sight keeps your brain scanning.",
+        roomAdd: "Warm woven linen drapes, curved organic bedside lamps, and soft sage or stone tones.",
+        roomRemove: "Mirrors reflecting the bed and open bedroom work desks within your sleeping sightline."
+      },
+      { ch: "丙", py: "Bing", el: "Fire", pol: "Yang", title: "The Morning Sun (Yang Fire)",
+        archetype: "Warm, generous, and energizing. You bring clarity wherever you enter, thrive on momentum, and need deliberate cooling rituals at night.",
+        y2027Tag: "Peers & Collaboration",
+        y2027Head: "2027 Brings High Heat — Choose Quality Over Noise",
+        y2027Body: "With 2027 carrying Yin Fire over dry Earth, your natural intensity doubles. Collaborations and networks expand fast, but pacing determines whether you soar or overheat.",
+        y2027Do: "Build with 1–2 trusted partners and channel high fire into structured morning sprints.",
+        y2027Dont: "Impulsive spending, late-night screen scrolling, or competing in crowded status games.",
+        roomTitle: "Cool the Bedroom Palette to Offset 2027 Fire",
+        roomDesc: "Yang Fire sleepers often wake at 2–3 AM with racing plans. Your room needs visual silence, matte Earth textures, and zero glowing electronics.",
+        roomAdd: "Raw travertine, muted beige/clay ceramics, blackout linen curtains, and a carafe of still water.",
+        roomRemove: "Bright neon/LED strips, crimson rugs, and charging phones next to your pillow."
+      },
+      { ch: "丁", py: "Ding", el: "Fire", pol: "Yin", title: "The Hearth Candle (Yin Fire)",
+        archetype: "Focused, insightful, and quietly intense. Like candlelight in a dark room, you spot nuances others miss and do your best work in deep solitude.",
+        y2027Tag: "Amplification Year",
+        y2027Head: "2027 Matches Your Exact Pillar — A Mirror & Spotlight Year",
+        y2027Body: "Ding Wei echoes your own Yin Fire stem. Expect pivotal choices around identity, creative ownership, and who deserves access to your time.",
+        y2027Do: "Guard two quiet morning hours daily for deep work; refine one signature craft.",
+        y2027Dont: "Comparing your steady flame to louder competitors or burning out on late-night overthinking.",
+        roomTitle: "Eliminate Drafts & Harsh Sightlines Around Your Bed",
+        roomDesc: "Like a candle flame, Yin Fire is sensitive to 'wind' — beds under windows or directly aligned with doors create subtle nighttime restlessness.",
+        roomAdd: "Symmetrical warm 2700K bedside lamps, natural wool rug underfoot, and warm sand tones.",
+        roomRemove: "Bed aligned straight with the door ('coffin position') and harsh white ceiling spotlights."
+      },
+      { ch: "戊", py: "Wu", el: "Earth", pol: "Yang", title: "The Steady Mountain (Yang Earth)",
+        archetype: "Grounded, reliable, and protective. People lean on your stability, though you can sometimes hold onto routines or clutter longer than needed.",
+        y2027Tag: "Resource & Renewal",
+        y2027Head: "2027 Refills Your Foundations (Fire Generates Earth)",
+        y2027Body: "2027 Fire directly nourishes Earth. This is a prime year for learning, mentorship, real estate/home upgrades, and rebuilding inner stamina.",
+        y2027Do: "Invest in one high-leverage skill, upgrade your living environment, and declutter old baggage.",
+        y2027Dont: "Waiting until everything feels 100% certain before making a clean move.",
+        roomTitle: "Lighten Heavy Corners & Restore Airflow",
+        roomDesc: "Yang Earth types naturally accumulate sturdy objects — which can make a bedroom feel stagnant. Opening airflow unlocks mental agility.",
+        roomAdd: "Clear floor space on both sides of the bed, crisp light linen, and subtle brushed brass/metal accents.",
+        roomRemove: "Storage boxes stuffed under the bed and heavy dark furniture crowding the bedroom door."
+      },
+      { ch: "己", py: "Ji", el: "Earth", pol: "Yin", title: "The Fertile Garden (Yin Earth)",
+        archetype: "Nurturing, resourceful, and detail-minded. You turn rough ideas into livable systems and thrive when your daily environment feels ordered.",
+        y2027Tag: "Clarity & Support",
+        y2027Head: "2027 Brings Warm Mentors & Quiet Breakthroughs",
+        y2027Body: "Yin Fire warms Yin Earth gently — ideal for refining a niche business, organizing finances, and stepping into calmer authority.",
+        y2027Do: "Turn your accumulated notes and experience into a repeatable product or service.",
+        y2027Dont: "Over-nurturing others while postponing your own priorities.",
+        roomTitle: "Create Crisp Visual Symmetry & Clean Nightstands",
+        roomDesc: "When your bedside table holds half-read books, mugs, and receipts, your mind treats sleep as another unfinished checklist.",
+        roomAdd: "Minimalist matching nightstands (max 2 items each), warm plaster tones, and a small matte metal tray.",
+        roomRemove: "Open laundry baskets in view of the bed and mismatched cluttered bedside surfaces."
+      },
+      { ch: "庚", py: "Geng", el: "Metal", pol: "Yang", title: "The Forged Blade (Yang Metal)",
+        archetype: "Decisive, resilient, and direct. You respect truth, precision, and measurable results — and you sharpen fastest under purposeful challenge.",
+        y2027Tag: "Forging & Breakthrough",
+        y2027Head: "2027 Is Your Forge Year (Ding Fire Refines Geng Metal)",
+        y2027Body: "In classical BaZi, Ding Fire is the exact element that shapes raw Geng Metal into a masterpiece. Pressure rises in 2027 — and with it, career authority and status.",
+        y2027Do: "Step into high-accountability leadership or ship the ambitious project you kept delaying.",
+        y2027Dont: "Fighting unnecessary battles when calm strategic discipline will win cleanly.",
+        roomTitle: "Balance Sharp Geometry with Soft Organic Warmth",
+        roomDesc: "Yang Metal spaces can easily become too stark or cold. Adding warm Earth textiles helps your nervous system shift out of 'battle mode' at night.",
+        roomAdd: "Rounded timber edges, plush cream/oatmeal bedding, and solid wall support behind the bed.",
+        roomRemove: "Sharp furniture corners pointing straight toward the mattress and cold metallic glare."
+      },
+      { ch: "辛", py: "Xin", el: "Metal", pol: "Yin", title: "The Refined Jewel (Yin Metal)",
+        archetype: "Discerning, refined, and quietly ambitious. You value elegance, high standards, and clarity — and you notice subtle design flaws immediately.",
+        y2027Tag: "Precision & Strategy",
+        y2027Head: "2027 Tests Your Boundaries & Elevates Your Craft",
+        y2027Body: "Fire brings spotlight and scrutiny, while Wei Earth protects and polishes Yin Metal. Focus on fewer, higher-standard commitments in 2027.",
+        y2027Do: "Raise your pricing/standards and protect a minimalist weekly calendar.",
+        y2027Dont: "Perfectionist paralysis or letting small criticisms derail your momentum.",
+        roomTitle: "Keep Surfaces Gallery-Clean & Lighting Soft",
+        roomDesc: "Visual chaos and harsh glare directly irritate Yin Metal sensitivity. Calm minimalism restores your sharpest thinking overnight.",
+        roomAdd: "Soft diffused warm lighting, travertine/ceramic textures (Earth shields Metal), and crisp hotel-grade cotton.",
+        roomRemove: "Exposed cable tangles, harsh overhead white light, and mirrors facing the sleeping zone."
+      },
+      { ch: "壬", py: "Ren", el: "Water", pol: "Yang", title: "The Deep Ocean (Yang Water)",
+        archetype: "Strategic, big-picture, and unstoppable in flow. You think three steps ahead and flourish when you have room to move and experiment.",
+        y2027Tag: "Wealth & Harvest",
+        y2027Head: "2027 Activates Your Direct Wealth Element (Water Controls Fire)",
+        y2027Body: "For Water Day Masters, Fire represents Wealth & commercial opportunity. 2027 Ding Wei opens concrete financial upside — provided Wei Earth structures your cashflow.",
+        y2027Do: "Focus on distribution, monetization, and turning big ideas into simple paid offers.",
+        y2027Dont: "Spreading across five half-finished projects instead of compounding one winner.",
+        roomTitle: "Anchor Your Restless Flow in Command Position",
+        roomDesc: "Yang Water minds roam globally even in bed. Positioning your bed with a clear diagonal view of the door gives your subconscious immediate calm.",
+        roomAdd: "Grounded low oak bed frame, warm beige Earth textiles to hold Water steadily, and clean symmetry.",
+        roomRemove: "Bed floating away from a solid wall or water/aquarium motifs inside the bedroom."
+      },
+      { ch: "癸", py: "Gui", el: "Water", pol: "Yin", title: "The Morning Mist (Yin Water)",
+        archetype: "Intuitive, thoughtful, and deeply perceptive. You absorb information quietly, connect unseen patterns, and recharge best in serene silence.",
+        y2027Tag: "Wealth & Momentum",
+        y2027Head: "2027 Turns Quiet Insight Into Real-World Gains",
+        y2027Body: "Ding Fire is your Wealth star in 2027 — rewarding niche expertise, digital products, and calm consistency over loud hustle.",
+        y2027Do: "Package your insights cleanly and build repeatable daily systems that work while you rest.",
+        y2027Dont: "Over-analyzing from the sidelines while simpler competitors capture the market.",
+        roomTitle: "Protect Warmth & Clear Away Damp/Cluttered Corners",
+        roomDesc: "Yin Water types easily slip into overthinking at bedtime. A warm, uncluttered, softly lit room signals safety and deep restorative sleep.",
+        roomAdd: "Warm textured earth linen, amber bedside lamp, and an unobstructed path from door to bed.",
+        roomRemove: "Cold dark shadows around the bed, under-bed storage clutter, and bedtime doomscrolling."
+      }
+    ];
+
+    const BRANCHES = [
+      { ch: "子", en: "Rat" }, { ch: "丑", en: "Ox" }, { ch: "寅", en: "Tiger" }, { ch: "卯", en: "Rabbit" },
+      { ch: "辰", en: "Dragon" }, { ch: "巳", en: "Snake" }, { ch: "午", en: "Horse" }, { ch: "未", en: "Goat" },
+      { ch: "申", en: "Monkey" }, { ch: "酉", en: "Rooster" }, { ch: "戌", en: "Dog" }, { ch: "亥", en: "Pig" }
+    ];
+
+    function mod(n, m) { return ((n % m) + m) % m; }
+
+    function calculate() {
+      const val = document.getElementById("dob").value;
+      if (!val) return;
+      const [y, m, d] = val.split("-").map(Number);
+
+      // Exact UTC day diff from verified anchor 2000-01-01 = 戊午 (stem 4, branch 6)
+      const anchorUtc = Date.UTC(2000, 0, 1);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
+
+      const dayStemIdx = mod(4 + diffDays, 10);
+      const dayBranchIdx = mod(6 + diffDays, 12);
+
+      // Year pillar shifts around Li Chun (Feb 4)
+      const baziYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+      const yearStemIdx = mod(baziYear - 4, 10);
+      const yearBranchIdx = mod(baziYear - 4, 12);
+
+      const dm = STEMS[dayStemIdx];
+      const db = BRANCHES[dayBranchIdx];
+      const ys = STEMS[yearStemIdx];
+      const yb = BRANCHES[yearBranchIdx];
+
+      document.getElementById("rPolarity").textContent = `${dm.pol.toUpperCase()} ${dm.el.toUpperCase()} · DAY MASTER`;
+      document.getElementById("rTitle").textContent = dm.title;
+      document.getElementById("rArchetype").textContent = dm.archetype;
+      document.getElementById("rHanzi").textContent = dm.ch;
+
+      document.getElementById("rDayPillar").textContent = `${dm.ch}${db.ch}`;
+      document.getElementById("rDayPillarEn").textContent = `${dm.py} ${db.en}`;
+      document.getElementById("rYearPillar").textContent = `${ys.ch}${yb.ch}`;
+      document.getElementById("rYearZodiac").textContent = `${ys.el} ${yb.en}`;
+      document.getElementById("r2027Tag").textContent = dm.y2027Tag;
+
+      document.getElementById("r2027Headline").textContent = dm.y2027Head;
+      document.getElementById("r2027Body").textContent = dm.y2027Body;
+      document.getElementById("r2027Do").textContent = dm.y2027Do;
+      document.getElementById("r2027Dont").textContent = dm.y2027Dont;
+
+      document.getElementById("rRoomTitle").textContent = dm.roomTitle;
+      document.getElementById("rRoomDesc").textContent = dm.roomDesc;
+      document.getElementById("rRoomAdd").textContent = dm.roomAdd;
+      document.getElementById("rRoomRemove").textContent = dm.roomRemove;
+
+      const res = document.getElementById("result");
+      res.style.display = "block";
+      res.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      window._lastShare = `My Five Elements Day Master is ${dm.title} (${dm.ch}${db.ch}) — 2027 Fire Goat Theme: ${dm.y2027Tag}. Decoded via @stillspaceeast`;
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      if (!window._lastShare) return;
+      navigator.clipboard.writeText(window._lastShare).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied to Clipboard ✓";
+        setTimeout(() => btn.textContent = "Copy My Element Summary", 2200);
+      });
+    });
+    document.getElementById("checklistBtn").addEventListener("click", () => {
+      document.getElementById("checklist").scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
